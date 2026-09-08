@@ -3,7 +3,7 @@
 | 항목 | 값 |
 |---|---|
 | 문서 코드 | RH3-MG-711 |
-| L2 Set Version | 1.60 |
+| L2 Set Version | 1.61 |
 | 주제 | DATA_GROWTH |
 | Legacy Source Sections | 10.20, 10.21, 10.22, 10.30 |
 | 상태 | 현행 기준 / 개별 정책의 미정·보류·미개발 상태는 본문 유지 |
