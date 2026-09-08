@@ -15,7 +15,7 @@ if not "%~2"=="" (
     echo [오류] 공통 마스터 설정에는 하나의 실행 옵션만 사용하세요.
     exit /b 1
 )
-title 로한3 공통 마스터 설정 v7.1
+title 로한3 공통 마스터 설정 v7.2
 powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; try { $s=[IO.File]::ReadAllText($env:RH3_SETUP_SELF,[Text.Encoding]::GetEncoding(949)); $m=[regex]::Match($s,'(?ms)^ROHAN3-MASTER-SETUP-BEGIN\r?\n(.*?)^ROHAN3-MASTER-SETUP-END\s*$'); if(-not $m.Success){throw '설정 본문 누락'}; & ([scriptblock]::Create($m.Groups[1].Value)) } catch { Write-Host $_.Exception.Message; exit 1 }"
 set "RH3_SETUP_EXIT=%ERRORLEVEL%"
 if "%RH3_SETUP_EXIT%"=="20" goto :rh3_optional_tools
@@ -28,7 +28,7 @@ exit /b %RH3_SETUP_EXIT%
 set "RH3_TOOL_ENTRY=1"
 rem 아래는 기존 이미지·문서 제작 도구의 선택 실행 경로다.
 rem 마스터 연결은 /master, 파일 점검은 /check로 별도 실행한다.
-set "SCRIPT_VERSION=7.1"
+set "SCRIPT_VERSION=7.2"
 set "SELF_PATH=%~f0"
 set "PROJECT_DIR=%~dp0"
 if "%PROJECT_DIR:~-1%"=="\" set "PROJECT_DIR=%PROJECT_DIR:~0,-1%"
@@ -1908,7 +1908,8 @@ ROHAN3-MASTER-SETUP-BEGIN
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2
 $Utf8 = New-Object Text.UTF8Encoding($false, $true)
-$SetupVersion = '7.1'
+$SetupVersion = '7.2'
+$script:RuntimeOnly = $false
 $script:AutomaticMode = $false
 $script:LastChangeCount = 0
 $DefaultRepository = 'leesujae17/RH3_MASTER'
@@ -2052,11 +2053,13 @@ function Layout([string]$Source,[string]$Profile,[string]$Local,[string]$Codex,[
     )}
 }
 function Router([object]$B) {
+    $runner=Join-Path $env:LOCALAPPDATA 'Rohan3MasterSetup\runtime\rohan3-master-sync.cmd'
 @"
 $Begin
 로한3(Rohan3/RH3)의 개발·기획·검토 요청에만 적용한다.
 공통 기준 폴더: $($B.Source)
 이 폴더의 AGENTS.md를 파일 읽기 도구로 먼저 열고 해당 규칙을 따른다.
+각 새 로한3 일반 요청에서 정책을 읽기 전에 호스트의 설치된 실행기 "$runner" /agentcheck로 최신 기준을 확인한다. 자세한 기준은 AGENTS 0.2를 따른다. 같은 요청의 성공 결과를 다시 확인하지 않는다. 종료 코드 0과 latestVerified=true를 확인하고 결과의 agentsPath를 다시 읽는다. 관리자 편집 원본은 자동 교체하지 않는다.
 기준은 RH3_MASTER/RH3-MG-000_INDEX.md -> RH3-MG-001_CORE.md -> 요청에 직접 관련된 모듈 순으로 읽는다. 게임 정책 전문을 전역 지침이나 메모리에 복제하지 않는다.
 AGENTS.md가 작업 모드와 추가 문서 로딩을 결정한다. 일반 작업은 관리자 작성규범을 요구하지 않는다. 정책 개정 요청에서만 작성규범의 존재를 확인하고 전체를 읽는다.
 이 안내의 파일 경로는 위 기준 폴더에 연결한다. 산출물은 현재 과업의 작업 폴더에 저장한다.
@@ -2170,6 +2173,7 @@ function Project-Instructions {
 @'
 이 프로젝트는 로한3의 공동 개발·기획 기준을 사용한다.
 연결된 기준 폴더 또는 제공된 현재 파일의 AGENTS.md를 먼저 읽는다.
+로컬 호스트 명령을 실행할 수 있으면 AGENTS 0.2의 설치된 동기화 명령을 새 로한3 요청마다 한 번 실행한다. 성공 결과의 agentsPath를 다시 읽고 반환된 기준 위치를 사용한다. 같은 요청에서 다시 읽는 AGENTS는 반복 동기화하지 않는다. 호스트 접근이나 명령 실행이 없으면 최신 확인을 했다고 보고하지 않는다.
 AGENTS.md -> RH3_MASTER/RH3-MG-000_INDEX.md -> RH3-MG-001_CORE.md -> 요청에 직접 관련된 모듈 순으로 확인한다.
 파일 업로드 환경에서 폴더 경로가 없어졌다면 파일명으로 찾는다. 관련 모듈이 제공되지 않았으면 해당 파일이 필요하다고 알리고 내용을 추정하지 않는다.
 Support·기존 항목 번호 맵·용어집·비주얼 지침은 AGENTS.md가 정한 경우에만 추가로 읽는다. 모든 자료를 기본으로 읽지 않는다.
@@ -2180,7 +2184,7 @@ Support·기존 항목 번호 맵·용어집·비주얼 지침은 AGENTS.md가 정한 경우에만 추가
 }
 function Plan-Guide([object]$B,[object]$L) {
     $dir=Join-Path $L.Base ('handoff/'+$B.Digest.Substring(0,16))
-    $instructions=Project-Instructions
+    $instructions=(Project-Instructions)+"`r`nWindows 호스트 실행 명령: `"$(Join-Path $L.Base 'runtime/rohan3-master-sync.cmd')`" /agentcheck`r`n위 명령은 연결된 Windows 호스트에서 실행한다. 클라우드 내부에서 같은 경로가 있다고 가정하지 않는다."
     Plan-Text (Join-Path $dir '프로젝트_지침.txt') $instructions $B.Source
     $guide=@"
 # 로한3 공통 마스터 연결 안내
@@ -2192,7 +2196,9 @@ function Plan-Guide([object]$B,[object]$L) {
 ## 팀 배포와 갱신
 
 GitHub 방식: 팀원에게 설정 CMD를 한 번 전달한다. 파일을 실행하면 메뉴 선택 없이 기본 저장소 $($DefaultRepository)의 최신 정식 Release를 비교·다운로드·검증하고 모든 AI 연결을 갱신한 뒤 자동 점검한다.
-최초 실행에는 GitHub CLI 설치와 저장소 읽기 권한이 있는 개인 계정 로그인이 필요하다. 이후 같은 CMD를 다시 실행한다.
+최초 실행에는 GitHub CLI 설치와 저장소 읽기 권한이 있는 개인 계정 로그인이 필요하다.
+v7.2 최초 설정 이후에는 로컬 명령을 실행할 수 있는 AI가 새 로한3 요청에서 AGENTS 0.2를 따라 자동으로 버전을 확인한다. 원래 다운로드한 CMD는 보관하지 않아도 된다. 실행기는 $($L.Base)\runtime\rohan3-master-sync.cmd에 설치한다.
+자동 확인은 메뉴·추가 설치·로그인을 시작하지 않는다. 인증 만료나 실행기 최소 버전 오류가 실제로 있을 때만 설정 CMD를 다시 실행한다. 웹 업로드만 가능한 환경에는 이 자동 확인이 적용되지 않는다.
 기준 위치는 사용자 LocalAppData의 Rohan3MasterSetup/library/current로 고정한다. Cowork와 로컬 ChatGPT Work에서 이 폴더를 처음 한 번 연결한다.
 현재 파일과 이전 기준 백업은 별도 폴더에 있다. 이전 기준은 일반 정책 검색에 포함하지 않는다.
 네트워크·인증·버전·SHA 검증 실패는 기존 기준을 유지하고 실패로 표시한다. 최신이라고 표시하지 않는다.
@@ -2259,12 +2265,16 @@ Gemini CLI의 GEMINI.md 설치가 웹 Gem의 계정 설정을 바꾸지는 않는다. 파일 업로드 
     $dir
 }
 function Setup([object]$B,[object]$L) {
+    if ($RuntimeOnly) { Runtime-State $B $L; return }
     if ($AutomaticMode) { Write-Host '[2/3] AI 연결 지침과 앱별 안내를 적용합니다.' }
     $Writes.Clear(); $BackupRows.Clear()
     Plan-Router $B $L
+    Plan-Runtime $B $L
     Plan-CodexLimit $B $L
     $guide=Plan-Guide $B $L
-    $state=[ordered]@{SetupVersion=$SetupVersion; Source=$B.Source; L2SetVersion=$B.Version; Digest=$B.Digest; Files=$B.Files; Targets=$L.Targets; Guide=$guide; CloudStatus='프로젝트 연결 또는 파일 업로드 필요'}
+    $syncMode='offline'
+    if ($B.Source -ieq (Join-Path $L.Base 'library/current')) { $syncMode='github' }
+    $state=[ordered]@{SetupVersion=$SetupVersion; Source=$B.Source; L2SetVersion=$B.Version; Digest=$B.Digest; Files=$B.Files; Targets=$L.Targets; Guide=$guide; SyncMode=$syncMode;RuntimeSHA256=(Hash-File $env:RH3_SETUP_SELF);CloudStatus='프로젝트 연결 또는 파일 업로드 필요'}
     Plan-Text (Join-Path $L.Base 'current.json') ($state | ConvertTo-Json -Depth 8) $B.Source
     Commit-Writes $B $L
     $script:LastChangeCount=$Writes.Count
@@ -2291,6 +2301,9 @@ function Check([object]$B,[object]$L,[switch]$Quiet) {
     if (Test-Path -LiteralPath $state) {
         $saved=Read-Text $state | ConvertFrom-Json
         if ($saved.Source -ine $B.Source -or $saved.Digest -ne $B.Digest) { Write-Host '[갱신 필요] 기준 위치 또는 파일 검증값이 설치 기록과 다릅니다.'; $ok=$false }
+        $runner=Join-Path $L.Base 'runtime/rohan3-master-sync.cmd'
+        if (-not $saved.PSObject.Properties['RuntimeSHA256'] -or -not (Test-Path -LiteralPath $runner -PathType Leaf)) { Write-Host '[갱신 필요] 자동 확인 실행기'; $ok=$false }
+        elseif ((Hash-File $runner) -ne $saved.RuntimeSHA256) { Write-Host '[갱신 필요] 자동 확인 실행기 검증값'; $ok=$false }
     } else { Write-Host '[미설정] 설치 기록 없음'; $ok=$false }
     $Writes.Clear()
     Plan-CodexLimit $B $L
@@ -2405,7 +2418,9 @@ function GitHub-Command([string[]]$Arguments) {
         [void]$process.Start()
         $out=$process.StandardOutput.ReadToEndAsync()
         $err=$process.StandardError.ReadToEndAsync()
-        if (-not $process.WaitForExit(60000)) { $process.Kill(); throw 'GitHub 응답 시간 초과. 기존 기준은 유지합니다.' }
+        $timeout=60000
+        if ($RuntimeOnly) { $timeout=15000 }
+        if (-not $process.WaitForExit($timeout)) { $process.Kill(); throw 'GitHub 응답 시간 초과. 기존 기준은 유지합니다.' }
         $text=$out.GetAwaiter().GetResult()
         [void]$err.GetAwaiter().GetResult()
         if ($process.ExitCode -ne 0) { throw "GitHub 요청 실패 (종료 $($process.ExitCode)). 저장소 주소, 읽기 권한, gh auth status, 네트워크를 확인하세요. 기존 기준은 유지합니다." }
@@ -2563,7 +2578,7 @@ function Activate-Release([object]$B,[object]$L,[string]$InstallerRoot) {
     }
 }
 function Update-GitHub([object]$L,[string]$InstallerRoot) {
-    Ensure-GitHub $L
+    if (-not $RuntimeOnly) { Ensure-GitHub $L }
     $cfgPath=Join-Path $L.Base 'github.json'
     $cfg=[pscustomobject]@{schema=1;repository=$DefaultRepository;channel='release'}
     if (Test-Path -LiteralPath $cfgPath) { $cfg=Read-Text $cfgPath | ConvertFrom-Json }
@@ -2596,8 +2611,80 @@ function Update-GitHub([object]$L,[string]$InstallerRoot) {
     Activate-Release $b $L $InstallerRoot
 }
 
+# Installed transport: current policy data only, no account configuration or login prompts.
+function Enter-SyncLock([object]$L,[string]$Source) {
+    $path=Check-Target (Join-Path $L.Base 'sync.lock') $Source
+    [void][IO.Directory]::CreateDirectory($L.Base)
+    $until=[DateTime]::UtcNow.AddSeconds(20)
+    do {
+        try { return [IO.File]::Open($path,[IO.FileMode]::OpenOrCreate,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None) }
+        catch [IO.IOException] {
+            if ([DateTime]::UtcNow -ge $until) { throw '다른 작업이 기준을 갱신 중입니다. 잠시 후 다시 확인하세요.' }
+            Start-Sleep -Milliseconds 200
+        }
+    } while ($true)
+}
+function Plan-Runtime([object]$B,[object]$L) {
+    $path=Join-Path $L.Base 'runtime/rohan3-master-sync.cmd'
+    Plan-Write $path ([IO.File]::ReadAllBytes($env:RH3_SETUP_SELF)) $B.Source
+}
+function Runtime-State([object]$B,[object]$L) {
+    $statePath=Join-Path $L.Base 'current.json'
+    $state=Read-Text $statePath | ConvertFrom-Json
+    if ($state.Source -ine $B.Source) { throw '설치 기록과 현재 기준 위치가 다릅니다.' }
+    $Writes.Clear(); $BackupRows.Clear()
+    $guide=Plan-Guide $B $L
+    $state.L2SetVersion=$B.Version; $state.Digest=$B.Digest; $state.Files=$B.Files; $state.Guide=$guide
+    Plan-Text $statePath ($state | ConvertTo-Json -Depth 8) $B.Source
+    Commit-Writes $B $L
+}
+function Agent-Check {
+    $script:RuntimeOnly=$true
+    $script:AutomaticMode=$false
+    $base=Full-Path (Join-Path $env:LOCALAPPDATA 'Rohan3MasterSetup')
+    $runtime=Join-Path $base 'runtime'
+    $expected=Full-Path (Join-Path $runtime 'rohan3-master-sync.cmd')
+    if ((Full-Path $env:RH3_SETUP_SELF) -ine $expected) { throw '최초 설정 후 설치된 runtime/rohan3-master-sync.cmd를 호출하세요.' }
+    No-Reparse $base
+    $l=[pscustomobject]@{Base=$base}
+    $lease=Enter-SyncLock $l $runtime
+    try {
+        $statePath=Join-Path $base 'current.json'
+        if (-not (Test-Path -LiteralPath $statePath -PathType Leaf)) { throw '설치 기록이 없습니다. 설정 CMD를 한 번 실행하세요.' }
+        $state=Read-Text $statePath | ConvertFrom-Json
+        if (-not $state.PSObject.Properties['RuntimeSHA256'] -or (Hash-File $expected) -ne $state.RuntimeSHA256) { throw '설치된 갱신 실행기의 검증값이 다릅니다. 설정 CMD를 다시 실행하세요.' }
+        if (-not $state.PSObject.Properties['SyncMode']) { throw '자동 확인을 지원하는 설정 CMD를 한 번 실행하세요.' }
+        if ($state.SyncMode -eq 'offline') {
+            $b=Bundle $state.Source
+            if ($b.Digest -ne $state.Digest) { throw '오프라인 기준이 설치 기록과 다릅니다.' }
+            $result=[ordered]@{status='offline';latestVerified=$false;version=$b.Version;source=$b.Source;agentsPath=(Join-Path $b.Source 'AGENTS.md');digest=$b.Digest;message='사용자가 선택한 오프라인 기준. 최신 여부는 확인하지 않았습니다.'}
+        } else {
+            $current=Full-Path (Join-Path $base 'library/current')
+            if ($state.SyncMode -ne 'github' -or (Full-Path $state.Source) -ine $current) { throw '설치 기록의 동기화 경로가 올바르지 않습니다.' }
+            $before=Bundle $current
+            if ($before.Digest -ne $state.Digest) { throw '현재 기준이 설치 기록과 다릅니다. 로컬 변경을 자동 덮어쓰지 않았습니다.' }
+            # Native authentication inspection is noninteractive; never install tools or start login here.
+            [void](GitHub-Command @('auth','status','--hostname','github.com'))
+            & { Update-GitHub $l $runtime } 6>$null
+            $b=Bundle $current
+            $saved=Read-Text $statePath | ConvertFrom-Json
+            if ($saved.Digest -ne $b.Digest -or $saved.L2SetVersion -ne $b.Version) { throw '갱신 후 설치 기록 검증 실패' }
+            $status='current'
+            if ($before.Version -ne $b.Version) { $status='updated' }
+            $result=[ordered]@{status=$status;latestVerified=$true;previousVersion=$before.Version;version=$b.Version;source=$b.Source;agentsPath=(Join-Path $b.Source 'AGENTS.md');digest=$b.Digest;reloadRequired=($status -eq 'updated')}
+        }
+        $result['checkedAtUtc']=[DateTime]::UtcNow.ToString('o')
+        $json=$result | ConvertTo-Json -Depth 5 -Compress
+        $receipt=Check-Target (Join-Path $base 'agent-status.json') $runtime
+        [IO.File]::WriteAllText($receipt,$json,$Utf8)
+        Write-Output $json
+        return 0
+    } finally { $lease.Dispose() }
+}
+
 function Main {
     $mode=$env:RH3_SETUP_MODE
+    if ($mode -eq '/agentcheck') { return (Agent-Check) }
     if (-not $mode) { $mode='/master' }
     if ($mode -eq '/menu') {
         Write-Host "`n로한3 공통 마스터 설정 v$SetupVersion"
@@ -2629,15 +2716,19 @@ function Main {
         $script:AutomaticMode=$true
         Write-Host "`n로한3 공통 마스터 설정 v$SetupVersion"
         Write-Host '[1/3] 최신 기준을 확인하고 필요한 갱신을 진행합니다.'
+        $lease=Enter-SyncLock $layout $source
+        try {
         Update-GitHub $layout $source
         $active=Bundle (Join-Path $layout.Base 'library/current')
         Write-Host '[3/3] AI 연결 상태를 자동으로 점검합니다.'
         if (-not (Check $active $layout -Quiet)) { throw '연결 상태 점검에 실패했습니다. 위 항목을 확인한 뒤 다시 실행하세요.' }
+        } finally { $lease.Dispose() }
         Write-Host "`n로한3 마스터 지침 설정 완료"
         Write-Host "적용 기준: v$($active.Version) / 버전 상태: 최신"
         Write-Host 'Claude Code: 연결 지침 적용'
         Write-Host 'Codex: 연결 지침 적용'
         Write-Host 'Gemini CLI: 연결 지침 적용'
+        Write-Host '다음 로한3 작업부터 AGENTS 진입 시 최신 기준을 자동 확인합니다. 로컬 명령 실행이 가능한 AI에 적용됩니다.'
         Write-Host "[변경 파일] $LastChangeCount"
         Write-Host "`nCowork / 로컬 ChatGPT Work를 처음 사용하면 아래 기준 폴더를 프로젝트에 연결하세요."
         Write-Host $active.Source
@@ -2664,7 +2755,7 @@ function Main {
         if ($Writes.Count -ne 0) { throw '재실행 시 중복 변경 발생' }
         Write-Host "[격리 시험 통과] $test"; return 0
     }
-    if ($mode -eq '/local') { Setup $b $layout; return 0 }
+    if ($mode -eq '/local') { $lease=Enter-SyncLock $layout $source; try { Setup $b $layout } finally { $lease.Dispose() }; return 0 }
     if ($mode -eq '/release') { [void](Release-Package $b $layout); return 0 }
     if ($mode -eq '/pack') { Pack $b $layout; return 0 }
     $Writes.Clear(); $BackupRows.Clear()
@@ -2672,6 +2763,13 @@ function Main {
     Commit-Writes $b $layout
     Write-Host "[안내 준비] $guide"; return 0
 }
-try { $result=Main; exit ([int]$result) } catch { Write-Host "[중단] $($_.Exception.Message)"; exit 1 }
+try {
+    $result=Main
+    if ($env:RH3_SETUP_MODE -eq '/agentcheck') { $rows=@($result); if ($rows.Count -gt 1) { $rows[0..($rows.Count-2)] | Write-Output }; exit ([int]$rows[-1]) }
+    exit ([int]$result)
+} catch {
+    if ($env:RH3_SETUP_MODE -eq '/agentcheck') { [ordered]@{status='error';latestVerified=$false;message=$_.Exception.Message;checkedAtUtc=[DateTime]::UtcNow.ToString('o')} | ConvertTo-Json -Compress | Write-Output; exit 2 }
+    Write-Host "[중단] $($_.Exception.Message)"; exit 1
+}
 
 ROHAN3-MASTER-SETUP-END
