@@ -6,7 +6,7 @@ Claude Cowork·Claude Code, ChatGPT·Codex, Gemini에서 같은 게임 정책과
 ## 팀원: 처음 한 번
 
 1. 이 비공개 저장소의 읽기 권한을 받는다.
-2. [최신 배포](../../releases/latest)에서 **로한3_마스터지침_설정.cmd**를 내려받아 일반 폴더에 저장한다.
+2. [최신 배포](https://github.com/leesujae17/RH3_MASTER/releases/latest)에서 **rohan3-master-setup.cmd**를 내려받아 일반 폴더에 저장한다. 로컬의 로한3_마스터지침_설정.cmd와 같은 파일이며, GitHub 첨부 파일 이름만 영문으로 제공한다.
 3. 실행 후 **[1] GitHub 최신 기준 확인 + 모든 AI에 연결 / 갱신**을 선택한다.
 4. 최초 실행에서 GitHub CLI가 없으면 설치한다. 안내되는 GitHub 로그인은 저장소 읽기 권한이 있는 개인 계정으로 진행한다.
 5. Cowork와 로컬 ChatGPT Work는 설정 결과에 표시된 **고정 기준 폴더**를 프로젝트에 연결한다. 프로젝트 지침은 생성된 프로젝트_지침.txt를 사용한다.

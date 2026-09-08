@@ -41,6 +41,7 @@ jobs:
           $archive = Join-Path $env:PACKAGE_DIR 'rohan3-master.zip'
           $manifest = Join-Path $env:PACKAGE_DIR 'release.json'
           $notes = Join-Path $env:PACKAGE_DIR '배포_안내.md'
-          $installer = Join-Path $env:GITHUB_WORKSPACE '로한3_마스터지침_설정.cmd'
+          $installer = Join-Path $env:PACKAGE_DIR 'rohan3-master-setup.cmd'
+          Copy-Item -LiteralPath (Join-Path $env:GITHUB_WORKSPACE '로한3_마스터지침_설정.cmd') -Destination $installer
           gh release create $env:GITHUB_REF_NAME $archive $manifest $installer --repo $env:GITHUB_REPOSITORY --verify-tag --title "로한3 기준 $env:GITHUB_REF_NAME" --notes-file $notes --latest
           if ($LASTEXITCODE -ne 0) { throw 'Release publishing failed' }
