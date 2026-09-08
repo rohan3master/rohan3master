@@ -1,0 +1,23 @@
+# 공통 용어·공식 표기
+
+문서 코드: RH3-MG-900 / L2 Set Version: 1.59 / 상태: 현행 표기
+
+| 용어 | 공식 표기·식별 | 상세 기준 |
+|---|---|---|
+| Wis | 정신 | [5.14.8](modules/RH3-MG-120_STATS.md#s-5-14-8) |
+| 직업 변경 | 직업 변경. 전직과 구별한다. | [5.16.8](modules/RH3-MG-140_JOB.md#s-5-16-8) |
+| 종족 | 휴먼·엘프·단·베스퍼 | [5.15](modules/RH3-MG-130_RACE.md#s-5-15) |
+| 코스튬 | 공식 표기: 코스튬 | [5.17](modules/RH3-MG-280_COSTUME.md#s-5-17) |
+| 도감 | 공식 표기: 도감. Codex는 이 게임 용어의 영문 표기다. | [5.19](modules/RH3-MG-290_CODEX.md#s-5-19) |
+| 즐겨찾기 | 공식 표기: 즐겨찾기 | [5.19.18](modules/RH3-MG-290_CODEX.md#s-5-19-18) |
+| 용병 | 공식 표기: 용병 | [5.29](modules/RH3-MG-300_MERCENARY.md#s-5-29) |
+| 강화 | 공식 표기: 강화 | [5.30](modules/RH3-MG-220_ENHANCEMENT.md#s-5-30) |
+| 강화 전이 | 공식 표기: 강화 전이 | [5.35](modules/RH3-MG-230_ENHANCEMENT_TRANSFER.md#s-5-35) |
+| 합성 | 공식 표기: 합성 | [5.36](modules/RH3-MG-240_SYNTHESIS.md#s-5-36) |
+| 분해 | 공식 표기: 분해 | [5.37](modules/RH3-MG-250_DISMANTLE.md#s-5-37) |
+| 장비 조합 | 공식 표기: 장비 조합 | [5.38](modules/RH3-MG-260_EQUIPMENT_COMBINATION.md#s-5-38) |
+| 제작 | 공식 표기: 제작 | [5.39](modules/RH3-MG-270_CRAFTING.md#s-5-39) |
+| PvP | PvP 콘텐츠·공통 전쟁 기준 | [5.22](modules/RH3-MG-410_WAR.md#s-5-22) |
+| PK | 일반 PK 판정·성향·패널티 기준 | [5.32](modules/RH3-MG-430_PK.md#s-5-32) |
+| 수호석 | 공식 표기: 수호석 | [5.23.8](modules/RH3-MG-420_SIEGE.md#s-5-23-8) |
+| 영웅 서임 | 공식 표기: 영웅 서임 | [5.41](modules/RH3-MG-460_HERO.md#s-5-41) |

@@ -1,0 +1,46 @@
+name: Publish master release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: master-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Validate and build the current master
+        id: package
+        shell: pwsh
+        run: |
+          & '.\로한3_마스터지침_설정.cmd' /sourcecheck
+          if ($LASTEXITCODE -ne 0) { throw 'Master source validation failed' }
+          & '.\로한3_마스터지침_설정.cmd' /release
+          if ($LASTEXITCODE -ne 0) { throw 'Release packaging failed' }
+          $parent = Join-Path $env:LOCALAPPDATA 'Rohan3MasterSetup/publish'
+          $package = Get-ChildItem -LiteralPath $parent -Directory | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+          $manifest = Get-Content -LiteralPath (Join-Path $package.FullName 'release.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+          if ($env:GITHUB_REF_NAME -cne ('v' + $manifest.version)) { throw 'Tag and L2 Set Version differ' }
+          "directory=$($package.FullName)" >> $env:GITHUB_OUTPUT
+      - name: Publish the verified release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE_DIR: ${{ steps.package.outputs.directory }}
+        run: |
+          $archive = Join-Path $env:PACKAGE_DIR 'rohan3-master.zip'
+          $manifest = Join-Path $env:PACKAGE_DIR 'release.json'
+          $notes = Join-Path $env:PACKAGE_DIR '배포_안내.md'
+          $installer = Join-Path $env:GITHUB_WORKSPACE '로한3_마스터지침_설정.cmd'
+          gh release create $env:GITHUB_REF_NAME $archive $manifest $installer --repo $env:GITHUB_REPOSITORY --verify-tag --title "로한3 기준 $env:GITHUB_REF_NAME" --notes-file $notes --latest
+          if ($LASTEXITCODE -ne 0) { throw 'Release publishing failed' }
