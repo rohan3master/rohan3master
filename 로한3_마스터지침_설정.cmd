@@ -15,18 +15,20 @@ if not "%~2"=="" (
     echo [오류] 공통 마스터 설정에는 하나의 실행 옵션만 사용하세요.
     exit /b 1
 )
-title 로한3 공통 마스터 설정 v7.0
+title 로한3 공통 마스터 설정 v7.1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; try { $s=[IO.File]::ReadAllText($env:RH3_SETUP_SELF,[Text.Encoding]::GetEncoding(949)); $m=[regex]::Match($s,'(?ms)^ROHAN3-MASTER-SETUP-BEGIN\r?\n(.*?)^ROHAN3-MASTER-SETUP-END\s*$'); if(-not $m.Success){throw '설정 본문 누락'}; & ([scriptblock]::Create($m.Groups[1].Value)) } catch { Write-Host $_.Exception.Message; exit 1 }"
 set "RH3_SETUP_EXIT=%ERRORLEVEL%"
 if "%RH3_SETUP_EXIT%"=="20" goto :rh3_optional_tools
-if not defined RH3_SETUP_MODE pause
+if not defined RH3_SETUP_MODE if not "%RH3_SETUP_EXIT%"=="0" pause
+if not defined RH3_SETUP_MODE if "%RH3_SETUP_EXIT%"=="0" echo 이 창은 30초 후 자동으로 닫힙니다.
+if not defined RH3_SETUP_MODE if "%RH3_SETUP_EXIT%"=="0" timeout /t 30 >nul 2>nul
 exit /b %RH3_SETUP_EXIT%
 
 :rh3_optional_tools
 set "RH3_TOOL_ENTRY=1"
 rem 아래는 기존 이미지·문서 제작 도구의 선택 실행 경로다.
 rem 마스터 연결은 /master, 파일 점검은 /check로 별도 실행한다.
-set "SCRIPT_VERSION=7.0"
+set "SCRIPT_VERSION=7.1"
 set "SELF_PATH=%~f0"
 set "PROJECT_DIR=%~dp0"
 if "%PROJECT_DIR:~-1%"=="\" set "PROJECT_DIR=%PROJECT_DIR:~0,-1%"
@@ -1906,7 +1908,9 @@ ROHAN3-MASTER-SETUP-BEGIN
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2
 $Utf8 = New-Object Text.UTF8Encoding($false, $true)
-$SetupVersion = '7.0'
+$SetupVersion = '7.1'
+$script:AutomaticMode = $false
+$script:LastChangeCount = 0
 $DefaultRepository = 'leesujae17/RH3_MASTER'
 $RootNames = @('AGENTS.md','CLAUDE.md','GEMINI.md','로한3_프로젝트_마스터_지침.md','기획서 비주얼 작업 지침.md')
 $Begin = '## BEGIN ROHAN3-MASTER-ROUTER'
@@ -2187,22 +2191,22 @@ function Plan-Guide([object]$B,[object]$L) {
 
 ## 팀 배포와 갱신
 
-GitHub 방식(권장): 팀원에게 설정 CMD를 한 번 전달한다. [1]은 기본 저장소 $($DefaultRepository)의 최신 정식 Release를 비교·다운로드·검증하고 모든 AI 연결을 갱신한다.
+GitHub 방식: 팀원에게 설정 CMD를 한 번 전달한다. 파일을 실행하면 메뉴 선택 없이 기본 저장소 $($DefaultRepository)의 최신 정식 Release를 비교·다운로드·검증하고 모든 AI 연결을 갱신한 뒤 자동 점검한다.
 최초 실행에는 GitHub CLI 설치와 저장소 읽기 권한이 있는 개인 계정 로그인이 필요하다. 이후 같은 CMD를 다시 실행한다.
 기준 위치는 사용자 LocalAppData의 Rohan3MasterSetup/library/current로 고정한다. Cowork와 로컬 ChatGPT Work에서 이 폴더를 처음 한 번 연결한다.
 현재 파일과 이전 기준 백업은 별도 폴더에 있다. 이전 기준은 일반 정책 검색에 포함하지 않는다.
 네트워크·인증·버전·SHA 검증 실패는 기존 기준을 유지하고 실패로 표시한다. 최신이라고 표시하지 않는다.
-관리자는 원본 정책을 개정한 뒤 [8]에서 배포 파일을 만들고 새 버전의 GitHub Release로 게시한다. CMD 자체 업데이트가 필요하면 minimumSetupVersion 검사에서 알린다.
+관리자는 원본 정책을 개정한 뒤 /release로 배포 파일을 만들고 새 버전의 GitHub Release로 게시한다. CMD 자체 업데이트가 필요하면 minimumSetupVersion 검사에서 알린다. 관리 메뉴는 /menu로만 연다.
 
-오프라인 방식: AGENTS.md, CLAUDE.md, GEMINI.md, 로한3_프로젝트_마스터_지침.md, 기획서 비주얼 작업 지침.md, RH3_MASTER 폴더 전체, 설정 CMD를 한 폴더에 복사한 뒤 [7]을 실행한다.
+오프라인 방식: AGENTS.md, CLAUDE.md, GEMINI.md, 로한3_프로젝트_마스터_지침.md, 기획서 비주얼 작업 지침.md, RH3_MASTER 폴더 전체, 설정 CMD를 한 폴더에 복사한 뒤 /local을 실행한다.
 관리자가 정책을 직접 개정할 때만 로한3_마스터지침_작성규범.md를 추가한다.
-오프라인 기준 폴더를 옮겼으면 [7]을 다시 실행한다. GitHub 방식은 기준 경로가 고정되어 있다.
+오프라인 기준 폴더를 옮겼으면 /local을 다시 실행한다. GitHub 방식은 기준 경로가 고정되어 있다.
 설치 중 기준 파일은 변경하지 않는다. 각 AI에 정책을 따로 복제하지 않고 위 폴더를 함께 참조한다.
 팀원과 버전 및 배포 검증값이 같아야 같은 파일 세트다. 오프라인 복사는 자동 동기화되지 않는다.
 
 ## Claude Code / Codex / Gemini CLI
 
-[1] 또는 [7] 설정은 각 도구의 사용자 지침에 공통 기준 위치를 등록한다. 기존 지침·모델·로그인·권한은 유지한다.
+기본 실행 또는 /local 설정은 각 도구의 사용자 지침에 공통 기준 위치를 등록한다. 기존 지침·모델·로그인·권한은 유지한다.
 실행 중이던 도구는 새 세션을 열어 적용한다. 아래 확인 요청으로 실제 읽은 파일을 확인한다.
 다른 작업 폴더에서 파일 접근이 제한되면 앱의 추가 폴더 연결로 위 기준 폴더를 허용한다.
 Claude Code는 /memory 또는 /context, Gemini CLI는 /memory show로 적용된 지침을 확인할 수 있다.
@@ -2229,7 +2233,7 @@ Gemini CLI의 GEMINI.md 설치가 웹 Gem의 계정 설정을 바꾸지는 않는다. 파일 업로드 
 
 ## 파일 업로드 환경
 
-설정 도우미 [4]에서 주제를 선택하면 정책을 요약하지 않은 업로드 자료를 만든다.
+추가 기능 /pack에서 주제를 지정하면 정책을 요약하지 않은 업로드 자료를 만든다. 기본 실행에는 주제 선택이 필요하지 않다.
 전체 기준을 한 파일로 합치지 않는다. AGENTS·INDEX·CORE와 선택한 모듈만 포함하며 필요한 Support 항목과 비주얼 지침을 선택할 수 있다.
 생성된 files 폴더의 개별 파일을 업로드한다. GitHub Release ZIP 전체를 웹 프로젝트에 업로드하지 않는다.
 제품·요금제별 파일 한도를 넘으면 관련 주제만 골라 묶음을 다시 만들거나 로컬 폴더를 연결하는 환경을 쓴다.
@@ -2255,6 +2259,7 @@ Gemini CLI의 GEMINI.md 설치가 웹 Gem의 계정 설정을 바꾸지는 않는다. 파일 업로드 
     $dir
 }
 function Setup([object]$B,[object]$L) {
+    if ($AutomaticMode) { Write-Host '[2/3] AI 연결 지침과 앱별 안내를 적용합니다.' }
     $Writes.Clear(); $BackupRows.Clear()
     Plan-Router $B $L
     Plan-CodexLimit $B $L
@@ -2262,6 +2267,8 @@ function Setup([object]$B,[object]$L) {
     $state=[ordered]@{SetupVersion=$SetupVersion; Source=$B.Source; L2SetVersion=$B.Version; Digest=$B.Digest; Files=$B.Files; Targets=$L.Targets; Guide=$guide; CloudStatus='프로젝트 연결 또는 파일 업로드 필요'}
     Plan-Text (Join-Path $L.Base 'current.json') ($state | ConvertTo-Json -Depth 8) $B.Source
     Commit-Writes $B $L
+    $script:LastChangeCount=$Writes.Count
+    if ($AutomaticMode) { return }
     foreach ($target in $L.Targets) { Write-Host "[저장 확인] $($target.Name): $($target.Path)" }
     Write-Host "[기준] L2 Set $($B.Version) / 모듈 $($B.ModuleCount) / Support $($B.SupportCount)"
     Write-Host "[SHA-256] $($B.Digest)"
@@ -2270,14 +2277,14 @@ function Setup([object]$B,[object]$L) {
     Write-Host "[안내] $(Join-Path $guide '설정_안내.md')"
     Write-Host 'AI 프로그램 설치·로그인·프로젝트 연결과 실제 읽기 성공은 별도로 확인하세요.'
 }
-function Check([object]$B,[object]$L) {
+function Check([object]$B,[object]$L,[switch]$Quiet) {
     $ok=$true
     $block=(Router $B).TrimEnd()
     foreach ($target in $L.Targets) {
         $currentText=''
         if (Test-Path -LiteralPath $target.Path -PathType Leaf) { $currentText=Read-Text $target.Path }
         if ($currentText.Contains($block) -and [regex]::Matches($currentText,[regex]::Escape($Begin)).Count -eq 1 -and [regex]::Matches($currentText,[regex]::Escape($End)).Count -eq 1) {
-            Write-Host "[연결 지침 일치] $($target.Name)"
+            if (-not $Quiet) { Write-Host "[연결 지침 일치] $($target.Name)" }
         } else { Write-Host "[갱신 필요] $($target.Name)"; $ok=$false }
     }
     $state=Join-Path $L.Base 'current.json'
@@ -2289,8 +2296,10 @@ function Check([object]$B,[object]$L) {
     Plan-CodexLimit $B $L
     if ($Writes.Count) { Write-Host '[갱신 필요] Codex 문서 읽기 크기 제한'; $ok=$false }
     $Writes.Clear()
-    Write-Host "[현재 기준] $($B.Version) / $($B.Files.Count)개 / $($B.Digest)"
-    Write-Host '[별도 확인] 실행 중인 앱의 새 세션, 로그인, 폴더 접근 및 웹 프로젝트 연결'
+    if (-not $Quiet) {
+        Write-Host "[현재 기준] $($B.Version) / $($B.Files.Count)개 / $($B.Digest)"
+        Write-Host '[별도 확인] 실행 중인 앱의 새 세션, 로그인, 폴더 접근 및 웹 프로젝트 연결'
+    }
     $ok
 }
 function Pack([object]$B,[object]$L) {
@@ -2419,7 +2428,7 @@ function Save-GitHub([string]$Source,[object]$L) {
     Plan-Text (Join-Path $L.Base 'github.json') (@{schema=1; repository=$repo; channel='release'; assets=@('rohan3-master.zip','release.json')} | ConvertTo-Json) $Source
     Commit-Writes $dummy $L
     Write-Host "[저장소 등록] $repo"
-    Write-Host '이제 [1] 또는 /update를 실행하면 최신 정식 Release와 비교합니다.'
+    Write-Host '이제 설정 파일을 다시 실행하면 선택 없이 최신 정식 Release와 비교합니다.'
     Write-Host '팀 전용 Private 저장소에 읽기 권한을 받고 gh auth login으로 개인 계정 로그인하세요. 토큰을 이 설정 파일에 넣지 않습니다.'
 }
 function Release-Package([object]$B,[object]$L) {
@@ -2438,19 +2447,19 @@ function Release-Package([object]$B,[object]$L) {
     $note=@"
 # 로한3 정식 기준 배포 v$($B.Version)
 
-이 폴더의 rohan3-master.zip과 release.json을 GitHub Release의 첨부 파일로 올린다.
-태그는 v$($B.Version), Draft 해제, Prerelease 해제, 최신 정식 Release로 지정한다.
-같은 버전의 파일을 다른 내용으로 다시 게시하지 않는다. 수정하면 L2 Set Version을 올린 새 Release를 만든다.
-브랜치의 작업 중인 초안은 팀원에게 자동 적용되지 않는다.
+현재 공동 개발·기획 기준은 L2 Set v$($B.Version)이다.
+설정 도우미를 실행하면 메뉴 선택 없이 최신 정식 기준 확인, 다운로드·검증, AI 연결, 연결 점검을 진행한다.
+설정 도우미와 팀원 사용 안내는 저장소 README에서 확인한다.
 
 원본 관리: 팀 전용 Private 저장소에 현재 Runtime 다섯 파일과 RH3_MASTER를 같은 커밋으로 관리한다.
 배포 묶음에는 과거 백업, 작업기록, 계정 정보, 다른 산출물, 실행 파일을 넣지 않는다.
 관리자 작성규범은 관리자 작업 사본에서 별도로 관리한다. 이 팀 배포본은 일반 개발·기획용이다.
 
-팀원: 설정 CMD 최초 1회 전달 -> [6] 저장소 등록 -> GitHub 개인 계정 로그인 -> [1] 연결·갱신.
-이후에는 [1] 실행만으로 최신 배포본을 비교·갱신한다. CMD 자체 업데이트가 필요한 배포는 minimumSetupVersion 검사로 안내한다.
-자동 배포 작업을 붙일 때도 이 release.json 형식과 ZIP의 SHA-256, 파일 목록을 그대로 생성해야 한다.
-이 명령은 업로드하거나 Release를 게시하지 않았다.
+팀원: 설정 CMD 실행 -> 최초 GitHub 개인 계정 로그인 -> 자동 연결·갱신·점검.
+Cowork·로컬 Work의 첫 폴더 연결과 웹 업로드 사본 교체는 각 앱에서 진행한다.
+이후 같은 CMD를 다시 실행하면 최신 정식 기준과 비교한다. 이미 최신이면 큰 ZIP은 다시 받지 않는다.
+CMD 자체 업데이트가 필요한 배포는 minimumSetupVersion 검사로 안내한다.
+같은 버전의 정책 파일은 다른 내용으로 다시 게시하지 않는다. 작업 중인 초안은 자동 배포하지 않는다.
 
 L2 Set Version: $($B.Version)
 배포 파일 검증값: $($B.Digest)
@@ -2547,8 +2556,11 @@ function Activate-Release([object]$B,[object]$L,[string]$InstallerRoot) {
         if ($retired) { [IO.Directory]::Move($archived,$current) }
         throw "기준 전환 실패, 이전 기준 복구: $errorText"
     }
-    Write-Host "[갱신] L2 $($B.Version) / 고정 기준 폴더: $current"
-    Write-Host '새 AI 세션에서 사용하세요. Cowork·로컬 Work는 이 고정 폴더를 연결합니다. 웹 업로드 사본은 별도 교체가 필요합니다.'
+    if ($AutomaticMode) { Write-Host "[갱신] L2 $($B.Version) 기준을 적용했습니다." }
+    else {
+        Write-Host "[갱신] L2 $($B.Version) / 고정 기준 폴더: $current"
+        Write-Host '새 AI 세션에서 사용하세요. Cowork·로컬 Work는 이 고정 폴더를 연결합니다. 웹 업로드 사본은 별도 교체가 필요합니다.'
+    }
 }
 function Update-GitHub([object]$L,[string]$InstallerRoot) {
     Ensure-GitHub $L
@@ -2586,7 +2598,8 @@ function Update-GitHub([object]$L,[string]$InstallerRoot) {
 
 function Main {
     $mode=$env:RH3_SETUP_MODE
-    if (-not $mode) {
+    if (-not $mode) { $mode='/master' }
+    if ($mode -eq '/menu') {
         Write-Host "`n로한3 공통 마스터 설정 v$SetupVersion"
         Write-Host '[1] GitHub 최신 기준 확인 + 모든 AI에 연결 / 갱신 (권장)'
         Write-Host '[2] 연결 상태 점검 - 변경 없음'
@@ -2604,7 +2617,7 @@ function Main {
     }
     if ($mode -eq '/cancel') { Write-Host '취소했습니다. 파일을 변경하지 않았습니다.'; return 0 }
     if ($mode -eq '/tools') { return 20 }
-    if ($mode -in @('/help','--help','/?')) { Write-Host '/master /update /github /local /release /check /sourcecheck /guide /pack /selftest /tools /toolcheck /imagetest /policy /skill /docs'; return 0 }
+    if ($mode -in @('/help','--help','/?')) { Write-Host '기본 실행: 최신 기준 확인 -> 자동 갱신 -> AI 연결 -> 자동 점검'; Write-Host '추가 기능: /menu /master /update /github /local /release /check /sourcecheck /guide /pack /selftest /tools /toolcheck /imagetest /policy /skill /docs'; return 0 }
     if ($mode -notin @('/master','/update','/github','/local','/release','/check','--check','/sourcecheck','/guide','/pack','/selftest')) { throw "지원하지 않는 옵션: $mode" }
     $source=Full-Path (Split-Path -Parent $env:RH3_SETUP_SELF)
     if ($mode -eq '/sourcecheck') { $b=Bundle $source; Write-Host "[배포 확인] L2 $($b.Version) / $($b.Files.Count)개 / $($b.Digest)"; return 0 }
@@ -2612,7 +2625,27 @@ function Main {
     if ($env:GEMINI_CLI_HOME) { $geminiRoot=Join-Path $env:GEMINI_CLI_HOME '.gemini' }
     $layout=Layout $source $env:USERPROFILE $env:LOCALAPPDATA $env:CODEX_HOME $env:CLAUDE_CONFIG_DIR $geminiRoot
     if ($mode -eq '/github') { Save-GitHub $source $layout; return 0 }
-    if ($mode -in @('/master','/update')) { Update-GitHub $layout $source; return 0 }
+    if ($mode -in @('/master','/update')) {
+        $script:AutomaticMode=$true
+        Write-Host "`n로한3 공통 마스터 설정 v$SetupVersion"
+        Write-Host '[1/3] 최신 기준을 확인하고 필요한 갱신을 진행합니다.'
+        Update-GitHub $layout $source
+        $active=Bundle (Join-Path $layout.Base 'library/current')
+        Write-Host '[3/3] AI 연결 상태를 자동으로 점검합니다.'
+        if (-not (Check $active $layout -Quiet)) { throw '연결 상태 점검에 실패했습니다. 위 항목을 확인한 뒤 다시 실행하세요.' }
+        Write-Host "`n로한3 마스터 지침 설정 완료"
+        Write-Host "적용 기준: v$($active.Version) / 버전 상태: 최신"
+        Write-Host 'Claude Code: 연결 지침 적용'
+        Write-Host 'Codex: 연결 지침 적용'
+        Write-Host 'Gemini CLI: 연결 지침 적용'
+        Write-Host "[변경 파일] $LastChangeCount"
+        Write-Host "`nCowork / 로컬 ChatGPT Work를 처음 사용하면 아래 기준 폴더를 프로젝트에 연결하세요."
+        Write-Host $active.Source
+        Write-Host '웹 ChatGPT / Gemini의 업로드 사본은 직접 교체해야 합니다.'
+        Write-Host "앱별 안내: $(Join-Path $layout.Base ('handoff/'+$active.Digest.Substring(0,16)+'/설정_안내.md'))"
+        Write-Host '새 AI 세션에서 작업을 시작하세요. 이 창은 닫아도 됩니다.'
+        return 0
+    }
     $selectedSource=$source
     $statePath=Join-Path $layout.Base 'current.json'
     if ($mode -in @('/check','--check','/guide','/pack') -and (Test-Path -LiteralPath $statePath)) {
