@@ -10,7 +10,7 @@ Claude Cowork·Claude Code, ChatGPT·Codex·Work, Gemini에서 같은 게임 정
 4. GitHub CLI가 없으면 설치하며, 첫 인증은 저장소 읽기 권한이 있는 개인 계정으로 진행한다.
 5. Cowork·로컬 Work는 표시되는 고정 기준 폴더를 프로젝트에 연결하고, 생성된 프로젝트_지침.txt를 프로젝트 지침에 저장한다.
 
-현재 설정 도우미는 **v7.2**, 기준 세트는 **v1.61**이다. v7.1 이하를 사용 중이면 새 설정 파일을 한 번 실행한다. 그러면 자동 확인 실행기가 사용자 전용 폴더에 설치되며 원래 다운로드한 CMD를 계속 보관할 필요가 없다. 성공 화면은 30초 뒤 닫히고 오류 화면은 유지된다.
+현재 설정 도우미는 **v7.2**, 기준 세트는 **v1.62**이다. v7.1 이하를 사용 중이면 새 설정 파일을 한 번 실행한다. 그러면 자동 확인 실행기가 사용자 전용 폴더에 설치되며 원래 다운로드한 CMD를 계속 보관할 필요가 없다. 성공 화면은 30초 뒤 닫히고 오류 화면은 유지된다.
 
 ## 이후 AI 작업
 
@@ -52,7 +52,7 @@ Claude Cowork·Claude Code, ChatGPT·Codex·Work, Gemini에서 같은 게임 정
 
 1. 관리자 작성규범에 따라 관련 Runtime·모듈·Support를 개정하고 L2 Set Version을 일치시킨다.
 2. main에 검토된 현재 기준을 반영한다.
-3. 해당 커밋에 현재 L2 Set Version과 같은 `v1.61` 형식의 새 태그를 붙여 푸시한다.
+3. 해당 커밋에 현재 L2 Set Version과 같은 `v1.62` 형식의 새 태그를 붙여 푸시한다.
 4. Publish master release가 Windows에서 /sourcecheck와 /release를 실행한다.
 5. 통과한 ZIP·release.json·설정 CMD를 정식 Release로 게시한다. 브랜치의 초안은 자동 배포하지 않는다.
 
