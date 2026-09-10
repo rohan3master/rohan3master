@@ -1,0 +1,75 @@
+name: Validate master change
+
+# Gives the reviewing maintainer automated evidence on every Pull Request.
+# Reuses the repository's own read-only distribution check instead of duplicating it.
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: master-validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Distribution source check
+        shell: pwsh
+        run: |
+          & '.\로한3_마스터지침_설정.cmd' /sourcecheck
+          if ($LASTEXITCODE -ne 0) { throw 'Master source validation failed' }
+          exit 0
+
+      - name: No unresolved merge conflict markers
+        shell: pwsh
+        run: |
+          & git grep -I -n -E '^(<<<<<<< |>>>>>>> |\|\|\|\|\|\|\| )' -- .
+          $found = $LASTEXITCODE
+          if ($found -eq 0) { throw 'Unresolved merge conflict markers are tracked' }
+          if ($found -ne 1) { throw "git grep failed with exit $found" }
+          Write-Host 'No conflict markers in tracked files.'
+          exit 0
+
+      - name: No backup, work-record or output files tracked
+        shell: pwsh
+        run: |
+          $patterns = @('^백업/', '^작업기록/', '^결과물/', '^산출물/', '^CLI적용/', '_백업\.', '\.bak', '\.zip$', '\.orig$', '\.rej$', '^\.env')
+          $tracked = & git -c core.quotepath=false ls-files
+          if ($LASTEXITCODE -ne 0) { throw 'Could not list tracked files' }
+          $bad = @()
+          foreach ($file in $tracked) {
+            foreach ($pattern in $patterns) { if ($file -match $pattern) { $bad += $file; break } }
+          }
+          if ($bad.Count) { $bad | ForEach-Object { Write-Host "must not be tracked: $_" }; throw 'Backup or working files are tracked' }
+          Write-Host "No backup or working files tracked. Checked $($tracked.Count) files."
+          exit 0
+
+      - name: Whitespace check on the change
+        shell: pwsh
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if (-not $env:BASE_SHA) {
+            Write-Host 'No pull request base in context; skipping the change-scoped whitespace check.'
+            exit 0
+          }
+          $base = (& git merge-base $env:BASE_SHA HEAD)
+          if ($LASTEXITCODE -ne 0 -or -not $base) { $base = $env:BASE_SHA }
+          $base = $base.Trim()
+          Write-Host "merge base: $base"
+          & git diff --check $base HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'git diff --check reported whitespace errors' }
+          Write-Host 'Whitespace check passed.'
+          exit 0
