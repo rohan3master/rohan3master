@@ -2,7 +2,24 @@
 
 Claude Cowork·Claude Code, ChatGPT·Codex·Work, Gemini에서 같은 게임 정책과 정보를 사용하기 위한 공통 기준 저장소다. 현재 정책은 RH3_MASTER에 두고, 제품별 설정은 공통 AGENTS로 연결한다.
 
-## 팀원: 처음 한 번
+## 사용 방식은 두 가지다
+
+| 구분 | 회사 일반 팀원 | MASTER 관리자 |
+|---|---|---|
+| 받는 것 | RH3_MASTER.zip과 설정 CMD | 이 저장소의 Git Clone |
+| 하는 일 | AI에게 자연어로 기획 업무 요청 | 마스터 정책 개정과 배포 |
+| 기준 위치 | 설치된 고정 기준 폴더 | 자신의 Git 작업트리 |
+| 기준 출처 | 최신 **정식 GitHub Release** | 검토를 마친 `main` |
+| 필요한 지식 | 없음. Git을 몰라도 된다 | Git과 Pull Request |
+| 자세한 안내 | 아래 A절 | 아래 B절과 [CONTRIBUTING.md](CONTRIBUTING.md) |
+
+ZIP을 풀어 그 안의 파일을 고쳐도 GitHub 원본에는 반영되지 않는다. 마스터 정책 변경은 관리자가 Git Clone 작업트리에서만 한다.
+
+---
+
+# A. 회사 일반 팀원
+
+## 처음 한 번
 
 1. 이 비공개 저장소의 읽기 권한을 받는다.
 2. [현재 배포 페이지](https://github.com/leesujae17/RH3_MASTER/releases/latest)에서 **rohan3-master-setup.cmd**를 내려받아 일반 폴더에 저장한다. 프로젝트의 로한3_마스터지침_설정.cmd와 같은 파일이다.
@@ -14,6 +31,8 @@ Claude Cowork·Claude Code, ChatGPT·Codex·Work, Gemini에서 같은 게임 정
 
 ## 이후 AI 작업
 
+Claude나 Codex를 평소처럼 열고 자연어로 요청하면 된다. 예: "로한3 파티 던전 보상 구조 기획해줘."
+
 **새 로한3 요청 → AGENTS → GitHub 최신 정식 Release 확인 → 새 버전이면 검증·갱신 → 현재 AGENTS 다시 읽기 → INDEX → CORE → 관련 모듈**
 
 이 흐름은 로컬 명령을 실행할 수 있는 AI가 AGENTS의 규칙을 따라 수행한다. Markdown 파일을 여는 행위 자체가 프로그램을 실행시키는 것은 아니다. 같은 요청에서 AGENTS를 다시 읽을 때는 중복 확인하지 않는다.
@@ -24,6 +43,8 @@ Claude Cowork·Claude Code, ChatGPT·Codex·Work, Gemini에서 같은 게임 정
 - 자동 확인 중 로그인 창·설치 메뉴를 열지 않는다. 실패하면 기존 기준을 유지하고 최신 확인 실패를 알린다.
 - 설정 도우미의 최소 버전 갱신이나 인증 복구가 필요한 경우에만 설정 CMD를 다시 실행한다.
 - 팀원용 설치본을 직접 편집하지 않는다. 관리자 원본의 MASTER GOVERNANCE 작업은 자동 교체에서 제외한다.
+
+일반 팀원에게는 git clone, Branch, Commit, Push, Pull Request가 필요하지 않다.
 
 ## 환경별 연결
 
@@ -44,35 +65,68 @@ Claude Cowork·Claude Code, ChatGPT·Codex·Work, Gemini에서 같은 게임 정
 - 설치 기록·최종 확인 결과·프로젝트 안내: `%LOCALAPPDATA%\Rohan3MasterSetup`
 - 이전 기준과 사용자 지침 백업: 그 아래 `backups`. 일반 정책 검색에 포함하지 않는다.
 
+고정 기준 폴더는 검증된 배포·참조 Runtime이다. 정책 편집 작업 폴더가 아니므로 이 폴더의 파일을 직접 고치지 않는다.
+
 여러 AI의 갱신은 잠금으로 순서대로 처리한다. 네트워크·인증·파일 검증 실패, 같은 버전의 다른 내용, 낮은 원격 버전, 설치본의 임의 수정은 자동 적용하지 않는다. 전환이나 설정 기록 저장에 실패하면 이전 세트를 복구한다. 실행기는 자기 검증값도 확인하며 원격 실행 파일을 자동 실행하지 않는다.
 
 자동 확인 성공은 종료 코드 0과 `latestVerified=true`로 판정한다. 명시적 오프라인 연결은 `latestVerified=false`이며 최신 확인으로 보고하지 않는다. 작업 중 기준 버전이 달라지면 새 INDEX를 확인하고 해당 판단을 다시 검토한다.
 
-## 관리자 배포
+---
+
+# B. MASTER 관리자
+
+마스터 정책의 편집 원본은 이 저장소를 Clone한 Git 작업트리다. 관리자 수는 늘어날 수 있고 특정 계정을 파일에 고정하지 않는다.
+
+## 처음 한 번
+
+```
+git clone https://github.com/leesujae17/RH3_MASTER.git
+```
+
+Clone 폴더에서 아래를 실행해 공동편집 환경을 확인한다. 이 점검은 파일과 Git 상태를 바꾸지 않는다.
+
+```
+로한3_마스터지침_설정.cmd /maintainer
+```
+
+## 이후 작업
+
+Clone 폴더에서 Claude Code나 Codex를 열고 자연어로 요청한다. 예: "길드 시스템 마스터 지침에 아래 정책을 추가해줘."
+
+**MASTER GOVERNANCE 판정 → Git 선행 확인 → 작업 Branch → 관리자 규범 → 관련 모듈 분석 → 정책 수정 → 버전·정합성 갱신 → 검증 → Commit → Push → Pull Request**
+
+Pull Request는 다른 관리자가 검토하고 사람이 Merge한다. AI는 Merge하지 않으며 기본 Branch로 직접 Push하지 않는다. 자세한 절차와 안전 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md)에 있다.
+
+## 정식 배포
 
 1. 관리자 작성규범에 따라 관련 Runtime·모듈·Support를 개정하고 L2 Set Version을 일치시킨다.
-2. main에 검토된 현재 기준을 반영한다.
+2. 검토된 Pull Request를 main에 Merge한다.
 3. 해당 커밋에 현재 L2 Set Version과 같은 `v1.62` 형식의 새 태그를 붙여 푸시한다.
 4. Publish master release가 Windows에서 /sourcecheck와 /release를 실행한다.
 5. 통과한 ZIP·release.json·설정 CMD를 정식 Release로 게시한다. 브랜치의 초안은 자동 배포하지 않는다.
 
 같은 버전의 첨부 파일을 다른 내용으로 교체하지 않는다. 배포 세트가 바뀌면 새 버전을 발행한다. 실행기 최소 버전은 release.json의 minimumSetupVersion으로 검사한다. 도우미만 별도 배포할 때는 setup-v7.2 같은 별도 태그를 사용하고 게임 기준의 Latest를 바꾸지 않는다. 이전 전체 마스터·백업·작업기록·인증 정보는 저장소에 넣지 않는다.
 
+main Merge와 정식 Release 게시는 다른 상태다. 정식 Release가 게시된 뒤에야 일반 팀원의 자동 확인으로 새 기준이 적용된다.
+
+---
+
 ## 추가 기능
 
-| 실행 방식 | 용도 |
-|---|---|
-| 파일 실행 /master 또는 /update | 최신 기준 설치·AI 연결·점검 |
-| 설치된 실행기 /agentcheck | AI 작업 전 비대화형 확인·갱신·JSON 반환 |
-| /menu | 관리용 추가 메뉴 |
-| /check | 현재 설치 파일과 연결 기록 일치 검사 |
-| /guide | 앱별 연결 안내·프로젝트 지침 생성 |
-| /pack | 주제별 웹 업로드 자료 추출 |
-| /tools | 이미지·문서 제작 도구 추가 설정 |
-| /github | 배포 저장소 변경 |
-| /local | 함께 받은 기준 파일에 명시적 오프라인 연결 |
-| /release | 관리자 배포 파일 생성 |
-| /sourcecheck | 배포 원본 읽기 전용 검사 |
-| /selftest | 격리 폴더의 설치·재실행 시험 |
+| 실행 방식 | 용도 | 대상 |
+|---|---|---|
+| 파일 실행 /master 또는 /update | 최신 기준 설치·AI 연결·점검 | 팀원 |
+| 설치된 실행기 /agentcheck | AI 작업 전 비대화형 확인·갱신·JSON 반환 | 팀원 |
+| /menu | 관리용 추가 메뉴 | 공통 |
+| /check | 현재 설치 파일과 연결 기록 일치 검사 | 팀원 |
+| /guide | 앱별 연결 안내·프로젝트 지침 생성 | 팀원 |
+| /pack | 주제별 웹 업로드 자료 추출 | 팀원 |
+| /tools | 이미지·문서 제작 도구 추가 설정 | 공통 |
+| /github | 배포 저장소 변경 | 공통 |
+| /local | 함께 받은 기준 파일에 명시적 오프라인 연결 | 팀원 |
+| /maintainer | 공동편집 환경 읽기 전용 점검 | 관리자 |
+| /release | 관리자 배포 파일 생성 | 관리자 |
+| /sourcecheck | 배포 원본 읽기 전용 검사 | 관리자 |
+| /selftest | 격리 폴더의 설치·재실행 시험 | 공통 |
 
 게임 정책은 INDEX → CORE → 직접 관련 모듈 순서로 선택해서 읽는다. Support·항목 번호 맵·용어집·비주얼 지침은 필요한 경우에만 추가한다. 일반 기획에서 관리자 규범을 요구하지 않으며, 현재 정책을 메모리·전역 지침·과거 사본에 복제하지 않는다.

@@ -19,6 +19,16 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Require the tag to be contained in the default branch
+        shell: pwsh
+        run: |
+          $branch = '${{ github.event.repository.default_branch }}'
+          & git fetch --no-tags origin ("+refs/heads/{0}:refs/remotes/origin/release-base" -f $branch)
+          if ($LASTEXITCODE -ne 0) { throw 'Could not fetch the default branch' }
+          & git merge-base --is-ancestor HEAD refs/remotes/origin/release-base
+          if ($LASTEXITCODE -ne 0) { throw 'Tagged commit is not on the default branch. Merge the reviewed Pull Request first.' }
+          Write-Host "Tagged commit is contained in $branch."
       - name: Validate and build the current master
         id: package
         shell: pwsh

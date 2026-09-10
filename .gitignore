@@ -10,3 +10,6 @@ CLI적용/
 .env.*
 __pycache__/
 dist/
+assets/
+*.orig
+*.rej

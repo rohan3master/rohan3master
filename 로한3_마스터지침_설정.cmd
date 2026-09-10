@@ -2061,6 +2061,7 @@ $Begin
 이 폴더의 AGENTS.md를 파일 읽기 도구로 먼저 열고 해당 규칙을 따른다.
 각 새 로한3 일반 요청에서 정책을 읽기 전에 호스트의 설치된 실행기 "$runner" /agentcheck로 최신 기준을 확인한다. 자세한 기준은 AGENTS 0.2를 따른다. 같은 요청의 성공 결과를 다시 확인하지 않는다. 종료 코드 0과 latestVerified=true를 확인하고 결과의 agentsPath를 다시 읽는다. 관리자 편집 원본은 자동 교체하지 않는다.
 기준은 RH3_MASTER/RH3-MG-000_INDEX.md -> RH3-MG-001_CORE.md -> 요청에 직접 관련된 모듈 순으로 읽는다. 게임 정책 전문을 전역 지침이나 메모리에 복제하지 않는다.
+이 안내는 일반 작업용이다. 현재 작업 폴더가 마스터 원본 저장소의 Git 작업트리이고 마스터 정책 개정을 요청받았다면 그 작업트리의 AGENTS.md와 RH3_MASTER를 기준이자 편집 원본으로 삼고 위 기준 폴더를 편집 대상으로 쓰지 않는다.
 AGENTS.md가 작업 모드와 추가 문서 로딩을 결정한다. 일반 작업은 관리자 작성규범을 요구하지 않는다. 정책 개정 요청에서만 작성규범의 존재를 확인하고 전체를 읽는다.
 이 안내의 파일 경로는 위 기준 폴더에 연결한다. 산출물은 현재 과업의 작업 폴더에 저장한다.
 버전은 현재 INDEX에서 확인한다. 이전 대화·자동 메모리·백업·이력·업로드 사본을 현재 정책으로 쓰지 않는다. 다른 폴더의 기준과 버전이 다르면 혼합하지 말고 차이를 알린다.
@@ -2682,6 +2683,110 @@ function Agent-Check {
     } finally { $lease.Dispose() }
 }
 
+# Read-only maintainer probe. Runs external tools without changing files, policy or Git state.
+function Probe([string]$Name,[string[]]$Arguments,[string]$WorkingDirectory) {
+    $cmd=Get-Command $Name -ErrorAction SilentlyContinue
+    if (-not $cmd) { return [pscustomobject]@{Found=$false;Code=-1;Text=''} }
+    $si=New-Object Diagnostics.ProcessStartInfo
+    $si.FileName=$cmd.Source
+    $si.Arguments=(@($Arguments | ForEach-Object { if ($_ -match '["\r\n]') { throw '점검 명령 인자 오류' }; '"'+$_+'"' }) -join ' ')
+    $si.WorkingDirectory=$WorkingDirectory
+    $si.UseShellExecute=$false; $si.CreateNoWindow=$true
+    $si.RedirectStandardOutput=$true; $si.RedirectStandardError=$true
+    $si.StandardOutputEncoding=(New-Object Text.UTF8Encoding($false))
+    $si.StandardErrorEncoding=(New-Object Text.UTF8Encoding($false))
+    $process=New-Object Diagnostics.Process
+    $process.StartInfo=$si
+    try {
+        [void]$process.Start()
+        $out=$process.StandardOutput.ReadToEndAsync()
+        $err=$process.StandardError.ReadToEndAsync()
+        if (-not $process.WaitForExit(30000)) { $process.Kill(); return [pscustomobject]@{Found=$true;Code=-2;Text=''} }
+        $text=$out.GetAwaiter().GetResult()
+        [void]$err.GetAwaiter().GetResult()
+        [pscustomobject]@{Found=$true;Code=$process.ExitCode;Text=$text.Trim()}
+    } finally { $process.Dispose() }
+}
+function Maintainer-Row([object]$Rows,[string]$Name,[string]$State,[string]$Detail) {
+    $Rows.Add([pscustomobject]@{item=$Name;state=$State;detail=$Detail})
+    Write-Host ("  {0,-14} {1,-8} {2}" -f $Name,$State,$Detail)
+}
+function Maintainer-Check([string]$Source) {
+    $rows=New-Object Collections.Generic.List[object]
+    $ready=$true
+    $root=''; $remote=''; $branch=''; $defaultBranch=''; $dirty=-1; $authOk=$false; $version=''; $digest=''
+    Write-Host "`n로한3 마스터 관리자 환경 점검 - 읽기 전용"
+    Write-Host "  대상 폴더: $Source"
+    Write-Host ''
+    $installRoot=Full-Path (Join-Path $env:LOCALAPPDATA 'Rohan3MasterSetup')
+    if (Inside $Source $installRoot) {
+        Maintainer-Row $rows '편집 원본' '중단' '설치된 배포 Runtime 폴더입니다. 여기서 마스터를 편집하지 않습니다.'
+        Write-Host ''
+        Write-Host '마스터 편집은 원본 저장소를 Clone한 폴더에서만 합니다. 배포 Runtime은 읽기 전용 참조입니다.'
+        return 2
+    }
+    Maintainer-Row $rows '편집 원본' '준비' '배포 Runtime 폴더와 겹치지 않음'
+    $git=Probe 'git.exe' @('--version') $Source
+    if (-not $git.Found) { Maintainer-Row $rows 'Git 설치' '확인 필요' 'git을 설치한 뒤 다시 실행하세요.'; $ready=$false }
+    else {
+        Maintainer-Row $rows 'Git 설치' '준비' $git.Text
+        $top=Probe 'git.exe' @('rev-parse','--show-toplevel') $Source
+        if ($top.Code -eq 0 -and $top.Text) {
+            try { $root=Full-Path ($top.Text.Replace('/','\')) } catch { $root='' }
+            if ($root -and (Inside $Source $root)) { Maintainer-Row $rows '작업트리' '준비' $root }
+            elseif ($root) { Maintainer-Row $rows '작업트리' '확인 필요' "저장소 루트 밖입니다: $root"; $ready=$false }
+            else { Maintainer-Row $rows '작업트리' '확인 필요' '저장소 루트 경로를 해석하지 못했습니다.'; $ready=$false }
+        } else { Maintainer-Row $rows '작업트리' '확인 필요' 'Git 작업트리가 아닙니다. 마스터 원본 저장소를 Clone한 폴더에서 실행하세요.'; $ready=$false }
+    }
+    if ($root) {
+        $originProbe=Probe 'git.exe' @('remote','get-url','origin') $Source
+        if ($originProbe.Code -eq 0 -and $originProbe.Text) { $remote=$originProbe.Text; Maintainer-Row $rows '원격 origin' '준비' $remote }
+        else { Maintainer-Row $rows '원격 origin' '확인 필요' 'origin 원격이 없습니다. GitHub 반영 단계를 수행할 수 없습니다.'; $ready=$false }
+        $headProbe=Probe 'git.exe' @('rev-parse','--abbrev-ref','HEAD') $Source
+        if ($headProbe.Code -eq 0) { $branch=$headProbe.Text }
+        $defProbe=Probe 'git.exe' @('symbolic-ref','--short','refs/remotes/origin/HEAD') $Source
+        if ($defProbe.Code -eq 0 -and $defProbe.Text) { $defaultBranch=($defProbe.Text -replace '^origin/','') } else { $defaultBranch='main' }
+        if ($branch -and $branch -eq $defaultBranch) { Maintainer-Row $rows '현재 Branch' '안내' "$branch - 수정 전에 작업 Branch를 만듭니다." }
+        elseif ($branch) { Maintainer-Row $rows '현재 Branch' '준비' "$branch - 기본 Branch: $defaultBranch" }
+        else { Maintainer-Row $rows '현재 Branch' '확인 필요' '현재 Branch를 확인하지 못했습니다.'; $ready=$false }
+        $statusProbe=Probe 'git.exe' @('status','--porcelain') $Source
+        if ($statusProbe.Code -eq 0) {
+            $dirty=@($statusProbe.Text -split "`n" | Where-Object { $_.Trim() }).Count
+            if ($dirty -eq 0) { Maintainer-Row $rows '작업 상태' '준비' '미Commit 변경 없음' }
+            else { Maintainer-Row $rows '작업 상태' '안내' "미Commit 변경 $($dirty)건 - 지우지 말고 이번 작업과 구분합니다." }
+        }
+        $countProbe=Probe 'git.exe' @('rev-list','--left-right','--count',"HEAD...origin/$defaultBranch") $Source
+        if ($countProbe.Code -eq 0 -and $countProbe.Text -match '^(\d+)\s+(\d+)$') {
+            Maintainer-Row $rows '원격 대비' '안내' "앞선 Commit $($Matches[1]) / 뒤처진 Commit $($Matches[2]) - 로컬 기록 기준이며 최신 확인은 fetch 후 판단합니다."
+        } else { Maintainer-Row $rows '원격 대비' '안내' "origin/$defaultBranch 로컬 기록이 없습니다. fetch 후 다시 확인하세요." }
+    }
+    $gh=Probe 'gh.exe' @('--version') $Source
+    if (-not $gh.Found) { Maintainer-Row $rows 'GitHub CLI' '안내' 'gh가 없습니다. Pull Request 생성 단계에 필요합니다.' }
+    else {
+        Maintainer-Row $rows 'GitHub CLI' '준비' (@($gh.Text -split "`n")[0].Trim())
+        $auth=Probe 'gh.exe' @('auth','status','--hostname','github.com') $Source
+        $authOk=($auth.Code -eq 0)
+        if ($authOk) { Maintainer-Row $rows 'GitHub 인증' '준비' 'github.com 로그인 확인' }
+        else { Maintainer-Row $rows 'GitHub 인증' '안내' 'gh auth login으로 로그인하면 Push와 Pull Request를 수행할 수 있습니다.' }
+    }
+    if (Test-Path -LiteralPath (Join-Path $Source '로한3_마스터지침_작성규범.md') -PathType Leaf) { Maintainer-Row $rows '관리자 규범' '준비' '로한3_마스터지침_작성규범.md' }
+    else { Maintainer-Row $rows '관리자 규범' '확인 필요' '관리자 규범 파일이 없습니다. 마스터 개정을 시작하지 않습니다.'; $ready=$false }
+    try {
+        $b=Bundle $Source
+        $version=$b.Version; $digest=$b.Digest
+        Maintainer-Row $rows '배포 원본 검사' '준비' "L2 $($b.Version) / $($b.Files.Count)개 / 모듈 $($b.ModuleCount) / $($b.Digest.Substring(0,16))"
+    } catch { Maintainer-Row $rows '배포 원본 검사' '확인 필요' $_.Exception.Message; $ready=$false }
+    Write-Host ''
+    if ($ready) { Write-Host '관리자 공동편집 환경이 준비되었습니다.' } else { Write-Host '위의 확인 필요 항목을 해결한 뒤 마스터 개정을 시작하세요.' }
+    Write-Host '이 점검은 파일과 Git 상태를 바꾸지 않습니다. 마스터 정책 수정은 Claude Code / Codex의 MASTER GOVERNANCE 흐름에서 수행합니다.'
+    Write-Host '기본 Branch 직접 수정과 직접 Push는 하지 않습니다. 작업 Branch -> Commit -> Push -> Pull Request -> 다른 관리자 검토 -> Merge -> 정식 Release 순서로 진행합니다.'
+    Write-Host '정식 Release가 게시된 뒤에야 일반 팀원의 자동 확인으로 새 기준이 적용됩니다.'
+    $summary=[ordered]@{mode='maintainer';ready=$ready;source=$Source;repositoryRoot=$root;remote=$remote;branch=$branch;defaultBranch=$defaultBranch;uncommittedChanges=$dirty;githubAuthenticated=$authOk;l2SetVersion=$version;digest=$digest;checks=$rows;checkedAtUtc=[DateTime]::UtcNow.ToString('o')}
+    Write-Host ('[JSON] '+($summary | ConvertTo-Json -Depth 5 -Compress))
+    if ($ready) { return 0 }
+    return 2
+}
+
 function Main {
     $mode=$env:RH3_SETUP_MODE
     if ($mode -eq '/agentcheck') { return (Agent-Check) }
@@ -2696,18 +2801,20 @@ function Main {
         Write-Host '[6] GitHub 저장소 주소 변경'
         Write-Host '[7] 이 폴더의 기준으로 연결 (오프라인)'
         Write-Host '[8] 관리자: GitHub 게시용 배포 파일 만들기'
+        Write-Host '[9] 관리자: 마스터 공동편집 환경 점검 - 변경 없음'
         Write-Host '[0] 종료'
         $choice=Read-Host '번호'
-        $menu=@{'1'='/master';'2'='/check';'3'='/guide';'4'='/pack';'5'='/tools';'6'='/github';'7'='/local';'8'='/release';'0'='/cancel'}
+        $menu=@{'1'='/master';'2'='/check';'3'='/guide';'4'='/pack';'5'='/tools';'6'='/github';'7'='/local';'8'='/release';'9'='/maintainer';'0'='/cancel'}
         if (-not $menu.ContainsKey($choice)) { throw '메뉴 번호를 확인해 주세요.' }
         $mode=$menu[$choice]
     }
     if ($mode -eq '/cancel') { Write-Host '취소했습니다. 파일을 변경하지 않았습니다.'; return 0 }
     if ($mode -eq '/tools') { return 20 }
-    if ($mode -in @('/help','--help','/?')) { Write-Host '기본 실행: 최신 기준 확인 -> 자동 갱신 -> AI 연결 -> 자동 점검'; Write-Host '추가 기능: /menu /master /update /github /local /release /check /sourcecheck /guide /pack /selftest /tools /toolcheck /imagetest /policy /skill /docs'; return 0 }
-    if ($mode -notin @('/master','/update','/github','/local','/release','/check','--check','/sourcecheck','/guide','/pack','/selftest')) { throw "지원하지 않는 옵션: $mode" }
+    if ($mode -in @('/help','--help','/?')) { Write-Host '기본 실행: 최신 기준 확인 -> 자동 갱신 -> AI 연결 -> 자동 점검'; Write-Host '추가 기능: /menu /master /update /github /local /release /check /sourcecheck /maintainer /guide /pack /selftest /tools /toolcheck /imagetest /policy /skill /docs'; return 0 }
+    if ($mode -notin @('/master','/update','/github','/local','/release','/check','--check','/sourcecheck','/maintainer','/guide','/pack','/selftest')) { throw "지원하지 않는 옵션: $mode" }
     $source=Full-Path (Split-Path -Parent $env:RH3_SETUP_SELF)
     if ($mode -eq '/sourcecheck') { $b=Bundle $source; Write-Host "[배포 확인] L2 $($b.Version) / $($b.Files.Count)개 / $($b.Digest)"; return 0 }
+    if ($mode -eq '/maintainer') { return (Maintainer-Check $source) }
     $geminiRoot=''
     if ($env:GEMINI_CLI_HOME) { $geminiRoot=Join-Path $env:GEMINI_CLI_HOME '.gemini' }
     $layout=Layout $source $env:USERPROFILE $env:LOCALAPPDATA $env:CODEX_HOME $env:CLAUDE_CONFIG_DIR $geminiRoot
