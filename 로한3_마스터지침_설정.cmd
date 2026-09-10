@@ -2707,6 +2707,24 @@ function Probe([string]$Name,[string[]]$Arguments,[string]$WorkingDirectory) {
         [pscustomobject]@{Found=$true;Code=$process.ExitCode;Text=$text.Trim()}
     } finally { $process.Dispose() }
 }
+# /local pins the team reference runtime to one folder. A maintainer working tree
+# must not silently become that reference and turn off release checking.
+function Guard-LocalSource([string]$Source) {
+    $top=Probe 'git.exe' @('rev-parse','--show-toplevel') $Source
+    if (-not $top.Found -or $top.Code -ne 0 -or -not $top.Text) { return $true }
+    $root=''
+    try { $root=Full-Path ($top.Text.Replace('/','\')) } catch { return $true }
+    if (-not (Inside $Source $root)) { return $true }
+    Write-Host ''
+    Write-Host '[확인] 이 폴더는 Git 작업트리입니다. 마스터 원본을 편집하는 관리자 폴더일 수 있습니다.'
+    Write-Host "  $root"
+    Write-Host '오프라인 연결을 하면 편집 중인 작업트리가 AI의 기준 폴더가 되고 최신 정식 Release 자동 확인이 꺼집니다.'
+    Write-Host '관리자 작업은 이 연결 없이도 이 폴더의 AGENTS.md로 진행됩니다. 검증된 팀 기준이 필요하면 기본 실행이나 /master를 사용하세요.'
+    $answer=Read-Host '그래도 이 작업트리를 기준 폴더로 연결할까요? (Y / 그 외는 취소)'
+    if ($answer -ine 'Y') { return $false }
+    Write-Host '[경고] 편집 가능한 작업트리를 기준 폴더로 연결합니다. 최신 확인은 꺼집니다.'
+    return $true
+}
 function Maintainer-Row([object]$Rows,[string]$Name,[string]$State,[string]$Detail) {
     $Rows.Add([pscustomobject]@{item=$Name;state=$State;detail=$Detail})
     Write-Host ("  {0,-14} {1,-8} {2}" -f $Name,$State,$Detail)
@@ -2862,7 +2880,10 @@ function Main {
         if ($Writes.Count -ne 0) { throw '재실행 시 중복 변경 발생' }
         Write-Host "[격리 시험 통과] $test"; return 0
     }
-    if ($mode -eq '/local') { $lease=Enter-SyncLock $layout $source; try { Setup $b $layout } finally { $lease.Dispose() }; return 0 }
+    if ($mode -eq '/local') {
+        if (-not (Guard-LocalSource $source)) { Write-Host '취소했습니다. 파일을 변경하지 않았습니다.'; return 0 }
+        $lease=Enter-SyncLock $layout $source; try { Setup $b $layout } finally { $lease.Dispose() }; return 0
+    }
     if ($mode -eq '/release') { [void](Release-Package $b $layout); return 0 }
     if ($mode -eq '/pack') { Pack $b $layout; return 0 }
     $Writes.Clear(); $BackupRows.Clear()
