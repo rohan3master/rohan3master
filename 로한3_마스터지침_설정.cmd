@@ -2485,6 +2485,52 @@ L2 Set Version: $($B.Version)
     Write-Host 'GitHub에 아직 업로드하지 않았습니다.'
     $dir
 }
+# Builds the archive handed directly to teammates: the verified policy set plus
+# this setup file. Administrator-only documents are never included.
+function Team-Package([object]$B,[object]$L) {
+    Add-Type -AssemblyName System.IO.Compression
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $dir=Check-Target (Join-Path $L.Base ('publish/team-v'+$B.Version+'-'+[Guid]::NewGuid().ToString('N'))) $B.Source
+    [void][IO.Directory]::CreateDirectory($dir)
+    $note=Join-Path $dir '먼저 읽어보세요.txt'
+    $lines=@(
+        '로한3 공통 마스터 기준 - 팀원 설치 안내',
+        '',
+        '1. 이 압축 파일을 폴더 하나에 통째로 풉니다. 어느 위치든 상관없습니다.',
+        '2. 푼 폴더에서 로한3_마스터지침_설정.cmd 를 실행합니다.',
+        '3. 화면이 끝날 때까지 두면 Claude / Codex / Gemini 연결까지 끝납니다.',
+        '',
+        '그 다음부터는 평소처럼 AI에게 한국어로 요청하면 됩니다.',
+        '예: 로한3 파티 던전 보상 구조 기획해줘.',
+        '',
+        '저장소 읽기 권한이 있으면 실행할 때마다 최신 기준을 자동으로 확인합니다.',
+        '권한이 없으면 함께 받은 이 파일로 연결할지 물어봅니다. 그때는 최신 확인이 꺼집니다.',
+        '',
+        ('기준 L2 Set '+$B.Version+' / 파일 '+$B.Files.Count+'개'),
+        ('배포 검증값 '+$B.Digest)
+    )
+    [IO.File]::WriteAllText($note,($lines -join "`r`n"),(New-Object Text.UTF8Encoding($true)))
+    $zipPath=Join-Path $dir 'RH3_MASTER_배포.zip'
+    $zip=[IO.Compression.ZipFile]::Open($zipPath,'Create')
+    try {
+        foreach ($row in $B.Files) { [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,(Join-Path $B.Source $row.path),$row.path,[IO.Compression.CompressionLevel]::Optimal) }
+        [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,$env:RH3_SETUP_SELF,'로한3_마스터지침_설정.cmd',[IO.Compression.CompressionLevel]::Optimal)
+        [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,$note,'먼저 읽어보세요.txt',[IO.Compression.CompressionLevel]::Optimal)
+    } finally { $zip.Dispose() }
+    if ((Bundle $B.Source).Digest -ne $B.Digest) { throw '묶음을 만드는 동안 원본이 변경됐습니다. 보내지 말고 다시 만드세요.' }
+    $entries=@()
+    $check=[IO.Compression.ZipFile]::OpenRead($zipPath)
+    try { $entries=@($check.Entries | ForEach-Object { $_.FullName }) } finally { $check.Dispose() }
+    foreach ($name in @('로한3_마스터지침_작성규범.md','CONTRIBUTING.md')) {
+        if ($entries -contains $name) { throw "관리자 전용 파일이 팀 배포에 들어갔습니다: $name" }
+    }
+    if ($entries.Count -ne ($B.Files.Count + 2)) { throw '팀 배포 파일 수가 예상과 다릅니다.' }
+    Write-Host "[팀 배포 압축 생성] $zipPath"
+    Write-Host "[내용] 기준 파일 $($B.Files.Count)개 + 설정 CMD + 안내문 = $($entries.Count)개"
+    Write-Host "[기준] L2 Set $($B.Version) / $($B.Digest)"
+    Write-Host '관리자 전용 문서는 들어가지 않았습니다. 이 파일을 팀원에게 그대로 보내세요.'
+    $dir
+}
 function Read-Release([string]$Folder) {
     $manifest=Read-Text (Join-Path $Folder 'release.json') | ConvertFrom-Json
     if ($manifest.schema -ne 1 -or $manifest.version -notmatch '^\d+\.\d+$' -or $manifest.minimumSetupVersion -notmatch '^\d+\.\d+$') { throw '배포 명세 형식 오류' }
@@ -2709,6 +2755,23 @@ function Probe([string]$Name,[string[]]$Arguments,[string]$WorkingDirectory) {
 }
 # /local pins the team reference runtime to one folder. A maintainer working tree
 # must not silently become that reference and turn off release checking.
+# A teammate may receive the ZIP without read access to the repository. The policy
+# set shipped beside this file is a valid fallback, but never silently latest.
+function Try-BundledFallback([object]$L,[string]$Source,[string]$Reason) {
+    if (Test-Path -LiteralPath (Join-Path $L.Base 'library/current')) { return $null }
+    $b=$null
+    try { $b=Bundle $Source } catch { return $null }
+    Write-Host ''
+    Write-Host "[최신 확인 실패] $Reason"
+    Write-Host '아직 설치된 기준이 없습니다. 이 설정 파일과 함께 받은 기준 파일을 그대로 쓸 수 있습니다.'
+    Write-Host "  위치: $($b.Source)"
+    Write-Host "  L2 Set $($b.Version) / 파일 $($b.Files.Count)개 / 모듈 $($b.ModuleCount)"
+    Write-Host '지금 연결하면 AI 작업을 시작할 수 있습니다. 최신 여부 자동 확인은 꺼지며, 저장소 접근이 가능해진 뒤 이 설정 파일을 다시 실행하면 켜집니다.'
+    $answer=Read-Host '함께 받은 파일로 연결할까요? (Y / 그 외는 취소)'
+    if ($answer -ine 'Y') { return $null }
+    Setup $b $L
+    return $b
+}
 function Guard-LocalSource([string]$Source) {
     $top=Probe 'git.exe' @('rev-parse','--show-toplevel') $Source
     if (-not $top.Found -or $top.Code -ne 0 -or -not $top.Text) { return $true }
@@ -2820,16 +2883,17 @@ function Main {
         Write-Host '[7] 이 폴더의 기준으로 연결 (오프라인)'
         Write-Host '[8] 관리자: GitHub 게시용 배포 파일 만들기'
         Write-Host '[9] 관리자: 마스터 공동편집 환경 점검 - 변경 없음'
+        Write-Host '[T] 관리자: 팀원에게 보낼 압축 파일 만들기'
         Write-Host '[0] 종료'
         $choice=Read-Host '번호'
-        $menu=@{'1'='/master';'2'='/check';'3'='/guide';'4'='/pack';'5'='/tools';'6'='/github';'7'='/local';'8'='/release';'9'='/maintainer';'0'='/cancel'}
+        $menu=@{'1'='/master';'2'='/check';'3'='/guide';'4'='/pack';'5'='/tools';'6'='/github';'7'='/local';'8'='/release';'9'='/maintainer';'T'='/teampack';'0'='/cancel'}
         if (-not $menu.ContainsKey($choice)) { throw '메뉴 번호를 확인해 주세요.' }
         $mode=$menu[$choice]
     }
     if ($mode -eq '/cancel') { Write-Host '취소했습니다. 파일을 변경하지 않았습니다.'; return 0 }
     if ($mode -eq '/tools') { return 20 }
-    if ($mode -in @('/help','--help','/?')) { Write-Host '기본 실행: 최신 기준 확인 -> 자동 갱신 -> AI 연결 -> 자동 점검'; Write-Host '추가 기능: /menu /master /update /github /local /release /check /sourcecheck /maintainer /guide /pack /selftest /tools /toolcheck /imagetest /policy /skill /docs'; return 0 }
-    if ($mode -notin @('/master','/update','/github','/local','/release','/check','--check','/sourcecheck','/maintainer','/guide','/pack','/selftest')) { throw "지원하지 않는 옵션: $mode" }
+    if ($mode -in @('/help','--help','/?')) { Write-Host '기본 실행: 최신 기준 확인 -> 자동 갱신 -> AI 연결 -> 자동 점검'; Write-Host '추가 기능: /menu /master /update /github /local /release /check /sourcecheck /maintainer /teampack /guide /pack /selftest /tools /toolcheck /imagetest /policy /skill /docs'; return 0 }
+    if ($mode -notin @('/master','/update','/github','/local','/release','/check','--check','/sourcecheck','/maintainer','/teampack','/guide','/pack','/selftest')) { throw "지원하지 않는 옵션: $mode" }
     $source=Full-Path (Split-Path -Parent $env:RH3_SETUP_SELF)
     if ($mode -eq '/sourcecheck') { $b=Bundle $source; Write-Host "[배포 확인] L2 $($b.Version) / $($b.Files.Count)개 / $($b.Digest)"; return 0 }
     if ($mode -eq '/maintainer') { return (Maintainer-Check $source) }
@@ -2841,19 +2905,23 @@ function Main {
         $script:AutomaticMode=$true
         Write-Host "`n로한3 공통 마스터 설정 v$SetupVersion"
         Write-Host '[1/3] 최신 기준을 확인하고 필요한 갱신을 진행합니다.'
+        $fallback=$null
         $lease=Enter-SyncLock $layout $source
         try {
-        Update-GitHub $layout $source
-        $active=Bundle (Join-Path $layout.Base 'library/current')
+        try { Update-GitHub $layout $source }
+        catch { $fallback=Try-BundledFallback $layout $source $_.Exception.Message; if (-not $fallback) { throw } }
+        if ($fallback) { $active=$fallback } else { $active=Bundle (Join-Path $layout.Base 'library/current') }
         Write-Host '[3/3] AI 연결 상태를 자동으로 점검합니다.'
         if (-not (Check $active $layout -Quiet)) { throw '연결 상태 점검에 실패했습니다. 위 항목을 확인한 뒤 다시 실행하세요.' }
         } finally { $lease.Dispose() }
         Write-Host "`n로한3 마스터 지침 설정 완료"
-        Write-Host "적용 기준: v$($active.Version) / 버전 상태: 최신"
+        if ($fallback) { Write-Host "적용 기준: v$($active.Version) / 버전 상태: 최신 확인 안 됨 - 함께 받은 파일로 연결" }
+        else { Write-Host "적용 기준: v$($active.Version) / 버전 상태: 최신" }
         Write-Host 'Claude Code: 연결 지침 적용'
         Write-Host 'Codex: 연결 지침 적용'
         Write-Host 'Gemini CLI: 연결 지침 적용'
-        Write-Host '다음 로한3 작업부터 AGENTS 진입 시 최신 기준을 자동 확인합니다. 로컬 명령 실행이 가능한 AI에 적용됩니다.'
+        if ($fallback) { Write-Host '최신 확인은 꺼져 있습니다. 저장소 읽기 권한과 네트워크가 준비되면 이 설정 파일을 다시 실행하세요.' }
+        else { Write-Host '다음 로한3 작업부터 AGENTS 진입 시 최신 기준을 자동 확인합니다. 로컬 명령 실행이 가능한 AI에 적용됩니다.' }
         Write-Host "[변경 파일] $LastChangeCount"
         Write-Host "`nCowork / 로컬 ChatGPT Work를 처음 사용하면 아래 기준 폴더를 프로젝트에 연결하세요."
         Write-Host $active.Source
@@ -2885,6 +2953,7 @@ function Main {
         $lease=Enter-SyncLock $layout $source; try { Setup $b $layout } finally { $lease.Dispose() }; return 0
     }
     if ($mode -eq '/release') { [void](Release-Package $b $layout); return 0 }
+    if ($mode -eq '/teampack') { [void](Team-Package $b $layout); return 0 }
     if ($mode -eq '/pack') { Pack $b $layout; return 0 }
     $Writes.Clear(); $BackupRows.Clear()
     $guide=Plan-Guide $b $layout
