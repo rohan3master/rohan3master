@@ -3,7 +3,7 @@
 | 항목 | 값 |
 |---|---|
 | 문서 코드 | RH3-MG-717 |
-| L2 Set Version | 1.63 |
+| L2 Set Version | 1.64 |
 | 주제 | DATA_ECONOMY |
 | Legacy Source Sections | 10.39 |
 | 상태 | 현행 기준 / 개별 정책의 미정·보류·미개발 상태는 본문 유지 |
