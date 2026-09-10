@@ -30,6 +30,7 @@ jobs:
         run: |
           & '.\로한3_마스터지침_설정.cmd' /sourcecheck
           if ($LASTEXITCODE -ne 0) { throw 'Master source validation failed' }
+          exit 0
 
       - name: No unresolved merge conflict markers
         shell: pwsh
@@ -39,6 +40,7 @@ jobs:
           if ($found -eq 0) { throw 'Unresolved merge conflict markers are tracked' }
           if ($found -ne 1) { throw "git grep failed with exit $found" }
           Write-Host 'No conflict markers in tracked files.'
+          exit 0
 
       - name: No backup, work-record or output files tracked
         shell: pwsh
@@ -52,6 +54,7 @@ jobs:
           }
           if ($bad.Count) { $bad | ForEach-Object { Write-Host "must not be tracked: $_" }; throw 'Backup or working files are tracked' }
           Write-Host "No backup or working files tracked. Checked $($tracked.Count) files."
+          exit 0
 
       - name: Whitespace check on the change
         shell: pwsh
@@ -66,3 +69,4 @@ jobs:
           & git diff --check $base HEAD
           if ($LASTEXITCODE -ne 0) { throw 'git diff --check reported whitespace errors' }
           Write-Host 'Whitespace check passed.'
+          exit 0

@@ -29,6 +29,7 @@ jobs:
           & git merge-base --is-ancestor HEAD refs/remotes/origin/release-base
           if ($LASTEXITCODE -ne 0) { throw 'Tagged commit is not on the default branch. Merge the reviewed Pull Request first.' }
           Write-Host "Tagged commit is contained in $branch."
+          exit 0
       - name: Validate and build the current master
         id: package
         shell: pwsh
