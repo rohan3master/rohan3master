@@ -2578,6 +2578,34 @@ function Expand-Release([string]$Folder,[object]$Manifest) {
     if ($b.Version -ne $Manifest.version -or $b.Digest -ne $Manifest.digest) { throw '배포 내부 버전 또는 파일 세트 검증값 불일치' }
     $b
 }
+function Copy-Tree([string]$Source,[string]$Target) {
+    $src=Full-Path $Source
+    $dst=Full-Path $Target
+    No-Reparse $src
+    [void][IO.Directory]::CreateDirectory($dst)
+    foreach ($dir in [IO.Directory]::GetDirectories($src,'*',[IO.SearchOption]::AllDirectories)) {
+        [void][IO.Directory]::CreateDirectory((Join-Path $dst $dir.Substring($src.Length).TrimStart('\')))
+    }
+    foreach ($file in [IO.Directory]::GetFiles($src,'*',[IO.SearchOption]::AllDirectories)) {
+        $to=Join-Path $dst $file.Substring($src.Length).TrimStart('\')
+        [void][IO.Directory]::CreateDirectory((Split-Path -Parent $to))
+        [IO.File]::Copy($file,$to,$true)
+    }
+}
+function Prune-Tree([string]$Source,[string]$Target) {
+    $src=Full-Path $Source
+    $dst=Full-Path $Target
+    foreach ($file in [IO.Directory]::GetFiles($dst,'*',[IO.SearchOption]::AllDirectories)) {
+        if (-not [IO.File]::Exists((Join-Path $src $file.Substring($dst.Length).TrimStart('\')))) { [IO.File]::Delete($file) }
+    }
+    foreach ($dir in ([IO.Directory]::GetDirectories($dst,'*',[IO.SearchOption]::AllDirectories) | Sort-Object -Property Length -Descending)) {
+        if (-not [IO.Directory]::Exists((Join-Path $src $dir.Substring($dst.Length).TrimStart('\')))) { [IO.Directory]::Delete($dir,$true) }
+    }
+}
+function Swap-Tree([string]$Source,[string]$Target) {
+    Copy-Tree $Source $Target
+    Prune-Tree $Source $Target
+}
 function Activate-Release([object]$B,[object]$L,[string]$InstallerRoot) {
     $current=Full-Path (Join-Path $L.Base 'library/current')
     $candidate=Full-Path $B.Source
@@ -2596,27 +2624,38 @@ function Activate-Release([object]$B,[object]$L,[string]$InstallerRoot) {
     }
     $archived=Full-Path (Join-Path $L.Base ('backups/sets/'+[Guid]::NewGuid().ToString('N')))
     [void](Check-Target $archived $InstallerRoot)
-    $retired=$false; $installed=$false
+    $retired=$false; $installed=$false; $inPlace=$false
     try {
         [void][IO.Directory]::CreateDirectory((Split-Path -Parent $current))
         if ($old) {
             [void][IO.Directory]::CreateDirectory((Split-Path -Parent $archived))
-            [IO.Directory]::Move($current,$archived); $retired=$true
+            try { [IO.Directory]::Move($current,$archived) } catch { $inPlace=$true; Copy-Tree $current $archived }
+            $retired=$true
             if ((Bundle $archived).Digest -ne $old.Digest) { throw '이전 기준 백업 검증 실패' }
         }
-        [IO.Directory]::Move($candidate,$current); $installed=$true
+        if ($inPlace) { Swap-Tree $candidate $current } else { [IO.Directory]::Move($candidate,$current) }
+        $installed=$true
         $active=Bundle $current
         if ($active.Digest -ne $B.Digest) { throw '전환 후 기준 검증 실패' }
         Setup $active $L
     } catch {
         $errorText=$_.Exception.Message
-        if ($installed) {
-            $rejected=Full-Path (Join-Path $L.Base ('downloads/rejected-'+[Guid]::NewGuid().ToString('N')))
-            [void](Check-Target $rejected $InstallerRoot)
-            [IO.Directory]::Move($current,$rejected)
+        if ($inPlace) {
+            if ($retired) { try { Swap-Tree $archived $current } catch { $errorText="$errorText / 제자리 복구도 실패했습니다" } }
         }
-        if ($retired) { [IO.Directory]::Move($archived,$current) }
+        else {
+            if ($installed) {
+                $rejected=Full-Path (Join-Path $L.Base ('downloads/rejected-'+[Guid]::NewGuid().ToString('N')))
+                [void](Check-Target $rejected $InstallerRoot)
+                [IO.Directory]::Move($current,$rejected)
+            }
+            if ($retired) { [IO.Directory]::Move($archived,$current) }
+        }
         throw "기준 전환 실패, 이전 기준 복구: $errorText"
+    }
+    if ($inPlace) {
+        try { [IO.Directory]::Delete($candidate,$true) } catch { }
+        Write-Host '[알림] 실행 중인 AI 도구가 기준 폴더를 열고 있어 폴더 교체 대신 내용 교체로 갱신했습니다.'
     }
     if ($AutomaticMode) { Write-Host "[갱신] L2 $($B.Version) 기준을 적용했습니다." }
     else {
