@@ -2850,6 +2850,7 @@ function Maintainer-Check([string]$Source) {
         if ($authOk) { Maintainer-Row $rows 'GitHub 인증' '준비' 'github.com 로그인 확인' }
         else { Maintainer-Row $rows 'GitHub 인증' '안내' 'gh auth login으로 로그인하면 Push와 Pull Request를 수행할 수 있습니다.' }
     }
+    if ($root -and $branch) { Show-OpenPullRequests $Source $branch $defaultBranch $rows }
     if (Test-Path -LiteralPath (Join-Path $Source '로한3_마스터지침_작성규범.md') -PathType Leaf) { Maintainer-Row $rows '관리자 규범' '준비' '로한3_마스터지침_작성규범.md' }
     else { Maintainer-Row $rows '관리자 규범' '확인 필요' '관리자 규범 파일이 없습니다. 마스터 개정을 시작하지 않습니다.'; $ready=$false }
     try {
@@ -2868,6 +2869,179 @@ function Maintainer-Check([string]$Source) {
     return 2
 }
 
+# Policy files are edited only from the administrator source repository.
+function Deny-InstalledRuntime([string]$Source) {
+    $installRoot=Full-Path (Join-Path $env:LOCALAPPDATA 'Rohan3MasterSetup')
+    if (Inside $Source $installRoot) { throw '설치된 배포 Runtime 폴더에서는 실행할 수 없습니다. 관리자 원본 저장소에서 실행하세요.' }
+}
+function Version-Files([string]$Source) {
+    $list=New-Object Collections.Generic.List[string]
+    $entry=Join-Path $Source '로한3_프로젝트_마스터_지침.md'
+    if (-not (Test-Path -LiteralPath $entry -PathType Leaf)) { throw '호환 진입점 파일을 찾을 수 없습니다.' }
+    $list.Add($entry)
+    foreach ($f in @(Get-ChildItem -LiteralPath (Join-Path $Source 'RH3_MASTER') -File -Recurse -Force)) {
+        if ($f.Extension -ieq '.md') { $list.Add($f.FullName) }
+    }
+    $list
+}
+# 줄수 and bytes are derived values. On a merge conflict they are regenerated, never merged by hand.
+function Refresh-Manifest([string]$Source,[string]$SetVersion) {
+    $kb=Join-Path $Source 'RH3_MASTER'
+    $path=Join-Path $kb 'RH3-MG-003_MANIFEST.md'
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw 'MANIFEST 파일을 찾을 수 없습니다.' }
+    $text=Read-Text $path
+    $eol="`n"
+    if ($text.Contains("`r`n")) { $eol="`r`n" }
+    $lines=@($text -split "`r`n|`n")
+    $rows=0; $changed=0; $details=New-Object Collections.Generic.List[string]
+    for ($i=0; $i -lt $lines.Count; $i++) {
+        $m=[regex]::Match($lines[$i],'^\| \[[^\]]+\]\(([^)]+\.md)\) \|')
+        if (-not $m.Success) { continue }
+        $cells=$lines[$i].Split('|')
+        if ($cells.Count -ne 10) { throw "MANIFEST 행의 칸 수가 예상과 다릅니다: $($lines[$i])" }
+        $rel=$m.Groups[1].Value
+        $file=Join-Path $kb ($rel.Replace('/','\'))
+        if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "MANIFEST에 있는 파일이 없습니다: $rel" }
+        $body=Read-Text $file
+        $newLines=$body.Length - ($body.Replace("`n",'')).Length
+        $newBytes=(Get-Item -LiteralPath $file).Length
+        $rows++
+        $oldLines=$cells[7].Trim(); $oldBytes=$cells[8].Trim()
+        $rowChanged=$false
+        if ($oldLines -ne [string]$newLines -or $oldBytes -ne [string]$newBytes) { $rowChanged=$true }
+        if ($SetVersion -and $cells[4].Trim() -ne $SetVersion) { $cells[4]=' '+$SetVersion+' '; $rowChanged=$true }
+        if ($rowChanged) {
+            $cells[7]=' '+$newLines+' '
+            $cells[8]=' '+$newBytes+' '
+            $lines[$i]=($cells -join '|')
+            $changed++
+            if ($details.Count -lt 8) { $details.Add(("  $rel : $oldLines/$oldBytes -> $newLines/$newBytes")) }
+        }
+    }
+    if (-not $rows) { throw 'MANIFEST에서 파일 행을 찾지 못했습니다.' }
+    if ($changed) { [IO.File]::WriteAllText($path,($lines -join $eol),$Utf8) }
+    [pscustomobject]@{Rows=$rows; Changed=$changed; Details=$details}
+}
+function Manifest-Only([string]$Source) {
+    Deny-InstalledRuntime $Source
+    $result=Refresh-Manifest $Source ''
+    Write-Host ''
+    Write-Host "[MANIFEST 실측 재생성] 행 $($result.Rows)개 확인 / 갱신 $($result.Changed)개"
+    foreach ($d in $result.Details) { Write-Host $d }
+    if ($result.Changed -gt 8) { Write-Host '  ...' }
+    if (-not $result.Changed) { Write-Host '  실측값이 이미 실제 파일과 일치합니다.' }
+    Write-Host '병합 충돌이 났던 MANIFEST는 양쪽을 손으로 맞추지 말고 이 명령으로 다시 만드세요.'
+    $b=Bundle $Source
+    Write-Host "[배포 원본 검사] L2 $($b.Version) / $($b.Files.Count)개 / $($b.Digest.Substring(0,16))"
+    return 0
+}
+# One release-time stamp instead of a version bump inside every policy branch.
+function Stamp-Version([string]$Source) {
+    Deny-InstalledRuntime $Source
+    $before=Bundle $Source
+    $old=$before.Version
+    $parts=$old.Split('.')
+    $suggest=$parts[0]+'.'+([int]$parts[1]+1)
+    Write-Host ''
+    Write-Host "[현재 기준] L2 Set $old / 파일 $($before.Files.Count)개"
+    Write-Host '릴리스 준비 단계에서 현행 파일 전체의 Set 표기를 한 번에 맞춥니다.'
+    Write-Host '정책 작업 Branch에서는 버전을 올리지 않습니다. 그래야 관리자끼리 버전이 엇갈리지 않습니다.'
+    $answer=Read-Host "새 L2 Set Version (Enter = $suggest / 그 외는 직접 입력, 취소는 c)"
+    $new=$answer.Trim()
+    if ($new -ieq 'c') { Write-Host '취소했습니다. 파일을 변경하지 않았습니다.'; return 0 }
+    if (-not $new) { $new=$suggest }
+    if ($new -notmatch '^\d+\.\d+$') { throw '버전은 1.63 같은 숫자.숫자 형식으로 입력하세요.' }
+    if ([version]$new -le [version]$old) { throw "새 버전은 현재 $old 보다 높아야 합니다." }
+    $e=[regex]::Escape($old)
+    # Nested arrays flatten in a PowerShell array literal, so each rule is an object.
+    $rules=@(
+        [pscustomobject]@{From='(?m)^version: "'+$e+'"\s*$'; To='version: "'+$new+'"'},
+        [pscustomobject]@{From='L2 Set v'+$e+'(?![\d.])'; To='L2 Set v'+$new},
+        [pscustomobject]@{From='L2 Set '+$e+'(?![\d.])'; To='L2 Set '+$new},
+        [pscustomobject]@{From='\| L2 Set Version \| '+$e+' \|'; To='| L2 Set Version | '+$new+' |'},
+        [pscustomobject]@{From='L2 Set Version: '+$e+'(?![\d.])'; To='L2 Set Version: '+$new},
+        [pscustomobject]@{From='(?m)^(\| \[[^\]]+\]\([^)]+\) \|[^|]*\|[^|]*\| )'+$e+'( \|)'; To='${1}'+$new+'${2}'}
+    )
+    $files=Version-Files $Source
+    $originals=@{}
+    $replaced=0
+    foreach ($p in $files) { $originals[$p]=Read-Text $p }
+    $expected=0
+    foreach ($p in $files) { $expected += @([regex]::Matches($originals[$p],'(?<![\d.])'+$e+'(?![\d])')).Count }
+    try {
+        foreach ($p in $files) {
+            $t=$originals[$p]
+            foreach ($rule in $rules) {
+                $t=[regex]::Replace($t,$rule.From,$rule.To)
+            }
+            $remaining=@([regex]::Matches($t,'(?<![\d.])'+$e+'(?![\d])')).Count
+            if ($remaining) { throw "알려진 표기 밖에서 이전 버전이 발견됐습니다. 직접 확인하세요: $p" }
+            if ($t -ne $originals[$p]) {
+                $replaced += @([regex]::Matches($originals[$p],'(?<![\d.])'+$e+'(?![\d])')).Count
+                [IO.File]::WriteAllText($p,$t,$Utf8)
+            }
+        }
+        if ($replaced -ne $expected) { throw "버전 표기 수가 맞지 않습니다. 예상 $expected / 처리 $replaced" }
+        $result=Refresh-Manifest $Source $new
+        $after=Bundle $Source
+        if ($after.Version -ne $new) { throw '검증에서 새 버전을 확인하지 못했습니다.' }
+    } catch {
+        $failure=$_.Exception.Message
+        foreach ($p in $files) {
+            try { if ((Read-Text $p) -ne $originals[$p]) { [IO.File]::WriteAllText($p,$originals[$p],$Utf8) } }
+            catch { Write-Host "[복구 확인 필요] $p" }
+        }
+        throw "버전 스탬프 실패, 원래 내용으로 되돌렸습니다: $failure"
+    }
+    Write-Host ''
+    Write-Host "[버전 스탬프] L2 Set $old -> $new / 표기 $($replaced)곳 / 파일 $($files.Count)개"
+    Write-Host "[MANIFEST] 행 $($result.Rows)개 확인 / 갱신 $($result.Changed)개"
+    Write-Host "[배포 원본 검사] L2 $($after.Version) / $($after.Files.Count)개 / $($after.Digest.Substring(0,16))"
+    Write-Host '변경 내용을 확인하고 커밋하세요. 태그와 정식 Release는 기본 Branch에 반영된 뒤에 만듭니다.'
+    return 0
+}
+# Two maintainers must not discover an overlap only at merge time.
+function Show-OpenPullRequests([string]$Source,[string]$Branch,[string]$DefaultBranch,[object]$Rows) {
+    $listed=Probe 'gh.exe' @('pr','list','--state','open','--limit','30','--json','number,headRefName,files') $Source
+    if (-not $listed.Found -or $listed.Code -ne 0 -or -not $listed.Text) {
+        Maintainer-Row $Rows '열린 PR' '안내' '확인하지 못했습니다. gh 인증과 저장소 접근을 확인하세요.'
+        return
+    }
+    $prs=@()
+    try { $prs=@($listed.Text | ConvertFrom-Json) } catch { Maintainer-Row $Rows '열린 PR' '안내' 'PR 목록을 해석하지 못했습니다.'; return }
+    $others=@($prs | Where-Object { $_.headRefName -ne $Branch })
+    if (-not $others.Count) { Maintainer-Row $Rows '열린 PR' '준비' '다른 관리자의 열린 PR 없음'; return }
+    $mine=New-Object Collections.Generic.List[string]
+    $status=Probe 'git.exe' @('-c','core.quotepath=false','status','--porcelain') $Source
+    if ($status.Code -eq 0) {
+        foreach ($line in ($status.Text -split "`n")) {
+            $trimmed=$line.Trim()
+            if ($trimmed.Length -gt 3) { $mine.Add($trimmed.Substring(2).Trim().Trim('"')) }
+        }
+    }
+    $range=Probe 'git.exe' @('-c','core.quotepath=false','diff','--name-only',"origin/$DefaultBranch...HEAD") $Source
+    if ($range.Code -eq 0) {
+        foreach ($line in ($range.Text -split "`n")) { if ($line.Trim()) { $mine.Add($line.Trim().Trim('"')) } }
+    }
+    $mineSet=@{}
+    foreach ($f in $mine) { if ($f) { $mineSet[$f.Replace('\','/')]=$true } }
+    $overlap=New-Object Collections.Generic.List[string]
+    foreach ($pr in $others) {
+        $names=@($pr.files | ForEach-Object { [string]$_.path })
+        Maintainer-Row $Rows '열린 PR' '안내' ("#$($pr.number) $($pr.headRefName) - 파일 $($names.Count)개")
+        foreach ($n in $names) {
+            if ($mineSet.ContainsKey($n)) { $overlap.Add("#$($pr.number) $n") }
+        }
+    }
+    if ($overlap.Count) {
+        Maintainer-Row $Rows '파일 겹침' '주의' "$($overlap.Count)건 - 같은 파일을 다른 PR도 고치는 중입니다."
+        foreach ($o in $overlap) { Write-Host "      $o" }
+        Write-Host '      먼저 순서를 정하거나 한 Pull Request로 합치세요. 자동 병합에 맡기지 마세요.'
+    } else {
+        Maintainer-Row $Rows '파일 겹침' '준비' '다른 열린 PR과 겹치는 파일 없음'
+    }
+}
+
 function Main {
     $mode=$env:RH3_SETUP_MODE
     if ($mode -eq '/agentcheck') { return (Agent-Check) }
@@ -2884,19 +3058,23 @@ function Main {
         Write-Host '[8] 관리자: GitHub 게시용 배포 파일 만들기'
         Write-Host '[9] 관리자: 마스터 공동편집 환경 점검 - 변경 없음'
         Write-Host '[T] 관리자: 팀원에게 보낼 압축 파일 만들기'
+        Write-Host '[M] 관리자: MANIFEST 실측 재생성 - 병합 충돌 해결용'
+        Write-Host '[V] 관리자: 릴리스 준비 L2 Set Version 일괄 스탬프'
         Write-Host '[0] 종료'
         $choice=Read-Host '번호'
-        $menu=@{'1'='/master';'2'='/check';'3'='/guide';'4'='/pack';'5'='/tools';'6'='/github';'7'='/local';'8'='/release';'9'='/maintainer';'T'='/teampack';'0'='/cancel'}
+        $menu=@{'1'='/master';'2'='/check';'3'='/guide';'4'='/pack';'5'='/tools';'6'='/github';'7'='/local';'8'='/release';'9'='/maintainer';'T'='/teampack';'M'='/manifest';'V'='/stamp';'0'='/cancel'}
         if (-not $menu.ContainsKey($choice)) { throw '메뉴 번호를 확인해 주세요.' }
         $mode=$menu[$choice]
     }
     if ($mode -eq '/cancel') { Write-Host '취소했습니다. 파일을 변경하지 않았습니다.'; return 0 }
     if ($mode -eq '/tools') { return 20 }
-    if ($mode -in @('/help','--help','/?')) { Write-Host '기본 실행: 최신 기준 확인 -> 자동 갱신 -> AI 연결 -> 자동 점검'; Write-Host '추가 기능: /menu /master /update /github /local /release /check /sourcecheck /maintainer /teampack /guide /pack /selftest /tools /toolcheck /imagetest /policy /skill /docs'; return 0 }
-    if ($mode -notin @('/master','/update','/github','/local','/release','/check','--check','/sourcecheck','/maintainer','/teampack','/guide','/pack','/selftest')) { throw "지원하지 않는 옵션: $mode" }
+    if ($mode -in @('/help','--help','/?')) { Write-Host '기본 실행: 최신 기준 확인 -> 자동 갱신 -> AI 연결 -> 자동 점검'; Write-Host '추가 기능: /menu /master /update /github /local /release /check /sourcecheck /maintainer /teampack /manifest /stamp /guide /pack /selftest /tools /toolcheck /imagetest /policy /skill /docs'; return 0 }
+    if ($mode -notin @('/master','/update','/github','/local','/release','/check','--check','/sourcecheck','/maintainer','/teampack','/manifest','/stamp','/guide','/pack','/selftest')) { throw "지원하지 않는 옵션: $mode" }
     $source=Full-Path (Split-Path -Parent $env:RH3_SETUP_SELF)
     if ($mode -eq '/sourcecheck') { $b=Bundle $source; Write-Host "[배포 확인] L2 $($b.Version) / $($b.Files.Count)개 / $($b.Digest)"; return 0 }
     if ($mode -eq '/maintainer') { return (Maintainer-Check $source) }
+    if ($mode -eq '/manifest') { return (Manifest-Only $source) }
+    if ($mode -eq '/stamp') { return (Stamp-Version $source) }
     $geminiRoot=''
     if ($env:GEMINI_CLI_HOME) { $geminiRoot=Join-Path $env:GEMINI_CLI_HOME '.gemini' }
     $layout=Layout $source $env:USERPROFILE $env:LOCALAPPDATA $env:CODEX_HOME $env:CLAUDE_CONFIG_DIR $geminiRoot

@@ -101,8 +101,8 @@ Pull Request는 다른 관리자가 검토하고 사람이 Merge한다. AI는 Me
 
 ## 정식 배포
 
-1. 관리자 작성규범에 따라 관련 Runtime·모듈·Support를 개정하고 L2 Set Version을 일치시킨다.
-2. 검토된 Pull Request를 main에 Merge한다.
+1. 관리자 작성규범에 따라 관련 Runtime·모듈·Support를 개정한다. 정책 작업 Branch에서는 Set Version을 올리지 않는다.
+2. 검토된 Pull Request를 main에 Merge한 뒤, 릴리스 준비 Branch에서 `/stamp`로 Set Version을 일괄 스탬프하고 이 Commit도 검토를 거쳐 Merge한다.
 3. 해당 커밋에 현재 L2 Set Version과 같은 `v1.62` 형식의 새 태그를 붙여 푸시한다.
 4. Publish master release가 Windows에서 /sourcecheck와 /release를 실행한다.
 5. 통과한 ZIP·release.json·설정 CMD를 정식 Release로 게시한다. 브랜치의 초안은 자동 배포하지 않는다.
@@ -130,6 +130,8 @@ main Merge와 정식 Release 게시는 다른 상태다. 정식 Release가 게�
 | /local | 함께 받은 기준 파일에 명시적 오프라인 연결 | 팀원 |
 | /maintainer | 공동편집 환경 읽기 전용 점검 | 관리자 |
 | /teampack | 팀원에게 직접 보낼 압축 파일 생성 | 관리자 |
+| /manifest | MANIFEST 실측 재생성 - 병합 충돌 해결용 | 관리자 |
+| /stamp | 릴리스 준비 L2 Set Version 일괄 스탬프 | 관리자 |
 | /release | 관리자 배포 파일 생성 | 관리자 |
 | /sourcecheck | 배포 원본 읽기 전용 검사 | 관리자 |
 | /selftest | 격리 폴더의 설치·재실행 시험 | 공통 |
