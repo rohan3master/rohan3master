@@ -59,12 +59,15 @@ jobs:
       - name: Whitespace check on the change
         shell: pwsh
         env:
-          BASE_REF: ${{ github.base_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          & git fetch --no-tags origin ("+refs/heads/{0}:refs/remotes/origin/pr-base" -f $env:BASE_REF)
-          if ($LASTEXITCODE -ne 0) { throw 'Could not fetch the base branch' }
-          $base = (& git merge-base refs/remotes/origin/pr-base HEAD).Trim()
-          if ($LASTEXITCODE -ne 0 -or -not $base) { throw 'Could not resolve the merge base' }
+          if (-not $env:BASE_SHA) {
+            Write-Host 'No pull request base in context; skipping the change-scoped whitespace check.'
+            exit 0
+          }
+          $base = (& git merge-base $env:BASE_SHA HEAD)
+          if ($LASTEXITCODE -ne 0 -or -not $base) { $base = $env:BASE_SHA }
+          $base = $base.Trim()
           Write-Host "merge base: $base"
           & git diff --check $base HEAD
           if ($LASTEXITCODE -ne 0) { throw 'git diff --check reported whitespace errors' }
