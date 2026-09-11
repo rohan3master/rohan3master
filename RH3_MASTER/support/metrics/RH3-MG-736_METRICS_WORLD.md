@@ -3,7 +3,7 @@
 | 항목 | 값 |
 |---|---|
 | 문서 코드 | RH3-MG-736 |
-| L2 Set Version | 1.64 |
+| L2 Set Version | 1.65 |
 | 주제 | METRICS_WORLD |
 | Legacy Source Sections | 12.10, 12.11, 12.12, 12.15, 12.16, 12.29 |
 | 상태 | 현행 기준 / 개별 정책의 미정·보류·미개발 상태는 본문 유지 |
