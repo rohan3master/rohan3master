@@ -2337,6 +2337,8 @@ function Pack([object]$B,[object]$L) {
     $files=Join-Path $base 'files'
     $Writes.Clear(); $BackupRows.Clear()
     $relPaths=@('AGENTS.md','RH3_MASTER/RH3-MG-000_INDEX.md','RH3_MASTER/RH3-MG-001_CORE.md')
+    $backlogRel='RH3_MASTER/RH3-MG-004_BACKLOG.md'
+    if (Test-Path -LiteralPath (Join-Path $B.Source $backlogRel) -PathType Leaf) { $relPaths+=$backlogRel }
     $relPaths+=@($selected | ForEach-Object { 'RH3_MASTER/'+$_.Path })
     if ($visual -ieq 'Y') { $relPaths+='기획서 비주얼 작업 지침.md' }
     foreach ($rel in $relPaths) { Plan-Write (Join-Path $files ([IO.Path]::GetFileName($rel))) ([IO.File]::ReadAllBytes((Join-Path $B.Source $rel))) $B.Source }
@@ -2366,6 +2368,7 @@ function Pack([object]$B,[object]$L) {
     Write-Host "[업로드 자료] $files"
     Write-Host "[파일 수] $($listing.Count)개. 현재 제품의 업로드 한도를 확인하세요."
     Write-Host 'files 안의 개별 파일을 업로드하고 프로젝트_지침.txt를 지침에 넣으세요. 이전 사본은 교체하세요.'
+    Write-Host 'INDEX·CORE와 같이 TODO·작업 항목 목록도 항상 포함됩니다. 선택한 주제 밖의 항목은 반영 위치만 가리킵니다.'
 }
 # Optional transport adapter. The shared knowledge files remain product-neutral.
 function Ensure-GitHub([object]$L) {
