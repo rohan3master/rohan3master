@@ -13,6 +13,10 @@
 | 즐겨찾기 | 공식 표기: 즐겨찾기 | [5.19.18](modules/RH3-MG-290_CODEX.md#s-5-19-18) |
 | 용병 | 공식 표기: 용병 | [5.29](modules/RH3-MG-300_MERCENARY.md#s-5-29) |
 | 강화 | 공식 표기: 강화 | [5.30](modules/RH3-MG-220_ENHANCEMENT.md#s-5-30) |
+| 손상 | 강화의 복구 가능한 실패 결과. `파손`으로 적지 않는다. | [5.30.3](modules/RH3-MG-220_ENHANCEMENT.md#s-5-30-3) |
+| 파괴 | 강화 대상 장비가 소멸하는 결과. 손상과 구분한다. | [5.30.3](modules/RH3-MG-220_ENHANCEMENT.md#s-5-30-3) |
+| 강화 보존석 | 강화 단계 하락과 장비 파괴를 방지하는 보조 아이템 | [5.30.5](modules/RH3-MG-220_ENHANCEMENT.md#s-5-30-5) |
+| 강화 촉매제 | 강화 성공률을 고정 수치만큼 올리는 보조 아이템 | [5.30.5](modules/RH3-MG-220_ENHANCEMENT.md#s-5-30-5) |
 | 강화 전이 | 공식 표기: 강화 전이 | [5.35](modules/RH3-MG-230_ENHANCEMENT_TRANSFER.md#s-5-35) |
 | 합성 | 공식 표기: 합성 | [5.36](modules/RH3-MG-240_SYNTHESIS.md#s-5-36) |
 | 분해 | 공식 표기: 분해 | [5.37](modules/RH3-MG-250_DISMANTLE.md#s-5-37) |
