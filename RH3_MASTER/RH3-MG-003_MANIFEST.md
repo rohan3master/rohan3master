@@ -4,9 +4,9 @@
 
 | 파일 | 역할 | 상태 | L2 Set Version | 의존 코드 | Legacy 범위 | 줄수 | bytes |
 |---|---|---|---|---|---|---|---|
-| [RH3-MG-000_INDEX.md](RH3-MG-000_INDEX.md) | 공통·탐색 | 현행 문서 | 1.67 | CORE |  | 50 | 10308 |
+| [RH3-MG-000_INDEX.md](RH3-MG-000_INDEX.md) | 공통·탐색 | 현행 문서 | 1.67 | CORE |  | 50 | 10330 |
 | [RH3-MG-001_CORE.md](RH3-MG-001_CORE.md) | 공통·탐색 | 현행 문서 | 1.67 | CORE | 0, 0.3, 1, 1.1, 1.2, 1.3, 1.4, 2, 2.1, 2.2, 2.3, 2.4, 2.6, 2.7, 2.8, 3, 3.1, 3.2, 3.3, 3.4, 4, 4.1, 4.2, 4.3, 4.4, 5, 6, 17 | 404 | 13736 |
-| [RH3-MG-002_SECTION_MAP.md](RH3-MG-002_SECTION_MAP.md) | 공통·탐색 | 현행 문서 | 1.67 | CORE |  | 1012 | 100659 |
+| [RH3-MG-002_SECTION_MAP.md](RH3-MG-002_SECTION_MAP.md) | 공통·탐색 | 현행 문서 | 1.67 | CORE |  | 1013 | 100765 |
 | [RH3-MG-004_BACKLOG.md](RH3-MG-004_BACKLOG.md) | 공통·탐색 | 현행 문서 | 1.67 | CORE |  | 265 | 29883 |
 | [RH3-MG-900_GLOSSARY.md](RH3-MG-900_GLOSSARY.md) | 공통·탐색 | 현행 문서 | 1.67 | CORE |  | 35 | 3558 |
 | [RH3-MG-100_DESIGN.md](modules/RH3-MG-100_DESIGN.md) | Module | 현행 문서 | 1.67 | 120,430 | 0.1, 6.1, 6.2, 6.3, 6.5, 7, 7.1, 7.2, 7.3, 7.4, 7.5, 8, 15 | 268 | 11437 |
@@ -24,7 +24,7 @@
 | [RH3-MG-250_DISMANTLE.md](modules/RH3-MG-250_DISMANTLE.md) | Module | 현행 문서 | 1.67 | 200,210,215,220,230,240,260,270,280,290 | 5.37, 5.37.1, 5.37.2, 5.37.3, 5.37.4, 5.37.5, 5.37.6, 5.37.7, 5.37.8, 5.37.9, 5.37.10, 5.37.11, 5.37.12, 5.37.13, 5.37.14, 5.37.15, 5.37.16, 5.37.17, 5.37.18, 5.37.19 | 418 | 22019 |
 | [RH3-MG-260_EQUIPMENT_COMBINATION.md](modules/RH3-MG-260_EQUIPMENT_COMBINATION.md) | Module | 현행 문서 | 1.67 | 120,140,150,200,210,215,220,230,240,250,270,290,600 | 5.38, 5.38.1, 5.38.2, 5.38.3, 5.38.4, 5.38.5, 5.38.6, 5.38.7, 5.38.8, 5.38.9, 5.38.10, 5.38.11, 5.38.12, 5.38.13, 5.38.14, 5.38.15, 5.38.16, 5.38.17, 5.38.18, 5.38.19 | 436 | 24946 |
 | [RH3-MG-270_CRAFTING.md](modules/RH3-MG-270_CRAFTING.md) | Module | 현행 문서 | 1.67 | 200,210,215,220,230,240,250,260,280,290,400 | 5.39, 5.39.1, 5.39.2, 5.39.3, 5.39.4, 5.39.5, 5.39.6, 5.39.7, 5.39.8, 5.39.9, 5.39.10, 5.39.11, 5.39.12, 5.39.13, 5.39.14, 5.39.15, 5.39.16, 5.39.17, 5.39.18, 5.39.19, 5.39.20 | 469 | 24810 |
-| [RH3-MG-280_COSTUME.md](modules/RH3-MG-280_COSTUME.md) | Module | 현행 문서 | 1.67 | 110,120,150,200,210,240,250,260,270,290,300,400,420,450,600 | 2.12, 5.17, 5.17.1, 5.17.2, 5.17.3, 5.17.4, 5.17.5, 5.17.6, 5.17.7, 5.17.8, 5.17.9, 5.17.10, 5.17.11, 5.17.12, 5.17.13, 5.17.14, 5.17.15, 5.17.16, 5.17.17, 5.17.18, 5.17.19, 5.17.20, 5.17.21 | 522 | 31634 |
+| [RH3-MG-280_COSTUME.md](modules/RH3-MG-280_COSTUME.md) | Module | 현행 문서 | 1.67 | 110,120,150,200,210,240,250,260,270,290,300,400,420,450,600 | 2.12, 5.17, 5.17.1, 5.17.2, 5.17.3, 5.17.4, 5.17.5, 5.17.6, 5.17.7, 5.17.8, 5.17.9, 5.17.10, 5.17.11, 5.17.12, 5.17.13, 5.17.14, 5.17.15, 5.17.16, 5.17.17, 5.17.18, 5.17.19, 5.17.20, 5.17.21 | 559 | 33998 |
 | [RH3-MG-285_WEAPON_ARTIFACT.md](modules/RH3-MG-285_WEAPON_ARTIFACT.md) | Module | 현행 문서 | 1.67 | 210,240,290,600 | 없음 | 90 | 5889 |
 | [RH3-MG-290_CODEX.md](modules/RH3-MG-290_CODEX.md) | Module | 현행 문서 | 1.67 | 110,120,200,210,240,250,260,270,280,300,410,420,500,600,610,285 | 2.14, 3.9, 5.19, 5.19.1, 5.19.2, 5.19.3, 5.19.4, 5.19.5, 5.19.6, 5.19.7, 5.19.8, 5.19.9, 5.19.10, 5.19.11, 5.19.12, 5.19.13, 5.19.14, 5.19.15, 5.19.16, 5.19.17, 5.19.18, 5.19.19, 5.19.20, 5.19.21, 5.19.22, 5.19.23 | 509 | 30168 |
 | [RH3-MG-300_MERCENARY.md](modules/RH3-MG-300_MERCENARY.md) | Module | 현행 문서 | 1.67 | 110,120,200,240,250,280,290,410,420,430,450,500,600,610,700 | 3.16, 5.29, 5.29.1, 5.29.2, 5.29.3, 5.29.4, 5.29.5, 5.29.6, 5.29.7, 5.29.8, 5.29.9, 5.29.10, 5.29.11, 5.29.12, 5.29.13, 5.29.14, 5.29.15, 5.29.16, 5.29.17, 5.29.18, 5.29.19, 5.29.20, 5.29.21, 5.29.22, 5.29.23, 5.29.24, 5.29.25, 5.29.26 | 525 | 28695 |
@@ -54,7 +54,7 @@
 | [RH3-MG-711_DATA_GROWTH.md](support/data/RH3-MG-711_DATA_GROWTH.md) | Support data | 현행 문서 | 1.67 | 130,140,150 | 10.20, 10.21, 10.22, 10.30 | 54 | 2568 |
 | [RH3-MG-712_DATA_ITEM.md](support/data/RH3-MG-712_DATA_ITEM.md) | Support data | 현행 문서 | 1.67 | 210 | 10.33 | 23 | 1579 |
 | [RH3-MG-713_DATA_UPGRADE.md](support/data/RH3-MG-713_DATA_UPGRADE.md) | Support data | 현행 문서 | 1.67 | 220,230,240,250,260,270,285 | 10.28, 10.34, 10.35, 10.36, 10.37, 10.38 | 85 | 8017 |
-| [RH3-MG-714_DATA_COLLECTION.md](support/data/RH3-MG-714_DATA_COLLECTION.md) | Support data | 현행 문서 | 1.67 | 280,290,300 | 10.27, 10.40, 10.41 | 47 | 4732 |
+| [RH3-MG-714_DATA_COLLECTION.md](support/data/RH3-MG-714_DATA_COLLECTION.md) | Support data | 현행 문서 | 1.67 | 280,290,300 | 10.27, 10.40, 10.41 | 47 | 4887 |
 | [RH3-MG-715_DATA_WAR.md](support/data/RH3-MG-715_DATA_WAR.md) | Support data | 현행 문서 | 1.67 | 400,410,430,440,450,460 | 10.18, 10.19, 10.23, 10.31, 10.32, 10.42, 10.44 | 92 | 6507 |
 | [RH3-MG-716_DATA_WORLD.md](support/data/RH3-MG-716_DATA_WORLD.md) | Support data | 현행 문서 | 1.67 | 500,510,520,530,700 | 10.24, 10.25, 10.26, 10.29, 10.43 | 73 | 4167 |
 | [RH3-MG-717_DATA_ECONOMY.md](support/data/RH3-MG-717_DATA_ECONOMY.md) | Support data | 현행 문서 | 1.67 | 600 | 10.39 | 23 | 1566 |
@@ -62,7 +62,7 @@
 | [RH3-MG-731_METRICS_GROWTH.md](support/metrics/RH3-MG-731_METRICS_GROWTH.md) | Support metrics | 현행 문서 | 1.67 | 110,120,130,140,150 | 12.6, 12.8, 12.17 | 125 | 5167 |
 | [RH3-MG-732_METRICS_ITEM.md](support/metrics/RH3-MG-732_METRICS_ITEM.md) | Support metrics | 현행 문서 | 1.67 | 200,210 | 12.4, 12.20 | 63 | 3368 |
 | [RH3-MG-733_METRICS_UPGRADE.md](support/metrics/RH3-MG-733_METRICS_UPGRADE.md) | Support metrics | 현행 문서 | 1.67 | 220,240,250,260,270 | 12.4, 12.21, 12.22, 12.23, 12.24 | 170 | 10229 |
-| [RH3-MG-734_METRICS_COLLECTION.md](support/metrics/RH3-MG-734_METRICS_COLLECTION.md) | Support metrics | 현행 문서 | 1.67 | 280,290,300 | 12.14, 12.26, 12.27 | 92 | 4220 |
+| [RH3-MG-734_METRICS_COLLECTION.md](support/metrics/RH3-MG-734_METRICS_COLLECTION.md) | Support metrics | 현행 문서 | 1.67 | 280,290,300 | 12.14, 12.26, 12.27 | 95 | 4481 |
 | [RH3-MG-735_METRICS_WAR.md](support/metrics/RH3-MG-735_METRICS_WAR.md) | Support metrics | 현행 문서 | 1.67 | 400,410,430,440,450,460 | 12.1, 12.2, 12.3, 12.7, 12.9, 12.18, 12.19, 12.28, 12.30 | 231 | 9979 |
 | [RH3-MG-736_METRICS_WORLD.md](support/metrics/RH3-MG-736_METRICS_WORLD.md) | Support metrics | 현행 문서 | 1.67 | 500,510,520,530,700 | 12.10, 12.11, 12.12, 12.15, 12.16, 12.29 | 125 | 4637 |
 | [RH3-MG-737_METRICS_ECONOMY.md](support/metrics/RH3-MG-737_METRICS_ECONOMY.md) | Support metrics | 현행 문서 | 1.67 | 600,610 | 12.4, 12.5, 12.13, 12.25 | 79 | 3725 |
@@ -70,7 +70,7 @@
 | [RH3-MG-751_QA_GROWTH.md](support/qa/RH3-MG-751_QA_GROWTH.md) | Support qa | 현행 문서 | 1.67 | 110,120,130,140,150 |  | 113 | 5305 |
 | [RH3-MG-752_QA_ITEM.md](support/qa/RH3-MG-752_QA_ITEM.md) | Support qa | 현행 문서 | 1.67 | 200,210 |  | 72 | 4452 |
 | [RH3-MG-753_QA_UPGRADE.md](support/qa/RH3-MG-753_QA_UPGRADE.md) | Support qa | 현행 문서 | 1.67 | 220,240,250,260,270,285 |  | 157 | 10200 |
-| [RH3-MG-754_QA_COLLECTION.md](support/qa/RH3-MG-754_QA_COLLECTION.md) | Support qa | 현행 문서 | 1.67 | 280,290,300 |  | 99 | 5756 |
+| [RH3-MG-754_QA_COLLECTION.md](support/qa/RH3-MG-754_QA_COLLECTION.md) | Support qa | 현행 문서 | 1.67 | 280,290,300 |  | 101 | 6029 |
 | [RH3-MG-755_QA_WAR.md](support/qa/RH3-MG-755_QA_WAR.md) | Support qa | 현행 문서 | 1.67 | 400,410,430,440,450,460 |  | 175 | 10058 |
 | [RH3-MG-756_QA_WORLD.md](support/qa/RH3-MG-756_QA_WORLD.md) | Support qa | 현행 문서 | 1.67 | 500,510,520,530,700 |  | 105 | 4496 |
 | [RH3-MG-757_QA_ECONOMY.md](support/qa/RH3-MG-757_QA_ECONOMY.md) | Support qa | 현행 문서 | 1.67 | 600 |  | 51 | 2516 |
@@ -78,7 +78,7 @@
 | [RH3-MG-741_RELEASE_GROWTH.md](support/release/RH3-MG-741_RELEASE_GROWTH.md) | Support release | 현행 문서 | 1.67 | 110,120,130,140 | 13.6 | 67 | 2376 |
 | [RH3-MG-742_RELEASE_ITEM.md](support/release/RH3-MG-742_RELEASE_ITEM.md) | Support release | 현행 문서 | 1.67 | 200,210,215 | 13.6 | 56 | 1862 |
 | [RH3-MG-743_RELEASE_UPGRADE.md](support/release/RH3-MG-743_RELEASE_UPGRADE.md) | Support release | 현행 문서 | 1.67 | 220,230,240,250,260,270,285 | 13.6 | 117 | 6094 |
-| [RH3-MG-744_RELEASE_COLLECTION.md](support/release/RH3-MG-744_RELEASE_COLLECTION.md) | Support release | 현행 문서 | 1.67 | 280,290,300 | 13.6 | 47 | 3497 |
+| [RH3-MG-744_RELEASE_COLLECTION.md](support/release/RH3-MG-744_RELEASE_COLLECTION.md) | Support release | 현행 문서 | 1.67 | 280,290,300 | 13.6 | 48 | 3706 |
 | [RH3-MG-745_RELEASE_WAR.md](support/release/RH3-MG-745_RELEASE_WAR.md) | Support release | 현행 문서 | 1.67 | 400,410,420,430,440,450,460 | 13.6 | 100 | 4509 |
 | [RH3-MG-746_RELEASE_WORLD.md](support/release/RH3-MG-746_RELEASE_WORLD.md) | Support release | 현행 문서 | 1.67 | 500,510,520,530 | 13.6 | 61 | 2584 |
 | [RH3-MG-747_RELEASE_ECONOMY.md](support/release/RH3-MG-747_RELEASE_ECONOMY.md) | Support release | 현행 문서 | 1.67 | 600 | 13.6 | 24 | 1396 |
