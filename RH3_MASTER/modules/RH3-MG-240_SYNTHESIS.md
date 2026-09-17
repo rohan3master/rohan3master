@@ -3,7 +3,7 @@
 | 항목 | 값 |
 |---|---|
 | 문서 코드 | RH3-MG-240 |
-| L2 Set Version | 1.66 |
+| L2 Set Version | 1.67 |
 | 주제 | 합성 |
 | Legacy Source Sections | 5.36 |
 | 상태 | 현행 기준 / 개별 정책의 미정·보류·미개발 상태는 본문 유지 |
