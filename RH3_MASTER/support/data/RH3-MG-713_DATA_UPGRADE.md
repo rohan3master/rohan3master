@@ -7,7 +7,27 @@
 | 주제 | DATA_UPGRADE |
 | Legacy Source Sections | 10.28, 10.34, 10.35, 10.36, 10.37, 10.38 |
 | 상태 | 현행 기준 / 개별 정책의 미정·보류·미개발 상태는 본문 유지 |
-| 의존 Module | [강화](../../modules/RH3-MG-220_ENHANCEMENT.md); [강화 전이](../../modules/RH3-MG-230_ENHANCEMENT_TRANSFER.md); [합성](../../modules/RH3-MG-240_SYNTHESIS.md); [분해](../../modules/RH3-MG-250_DISMANTLE.md); [장비 조합](../../modules/RH3-MG-260_EQUIPMENT_COMBINATION.md); [제작](../../modules/RH3-MG-270_CRAFTING.md) |
+| 의존 Module | [장비 성장·제련](../../modules/RH3-MG-215_EQUIPMENT_GROWTH.md); [강화](../../modules/RH3-MG-220_ENHANCEMENT.md); [강화 전이](../../modules/RH3-MG-230_ENHANCEMENT_TRANSFER.md); [합성](../../modules/RH3-MG-240_SYNTHESIS.md); [분해](../../modules/RH3-MG-250_DISMANTLE.md); [장비 조합](../../modules/RH3-MG-260_EQUIPMENT_COMBINATION.md); [제작](../../modules/RH3-MG-270_CRAFTING.md) |
+
+
+<a id="system-215"></a>
+
+## 장비 성장·제련 — data
+
+제련 데이터는 아래 기획 의미를 정의한다. 특정 테이블 구조에 종속하지 않는다.
+
+| 설정 묶음 | 정의 항목 |
+|---|---|
+| 장비 제련 설정 | 장비별 제련 가능 여부, 장비 부위·등급별 설정, 최초 부여와 제련 재료 등급(일반·고급·축복)별 최소·최대 제련 능력치 수, 장비별 최대 제련 가능 횟수, 사용할 등장 능력치 목록 |
+| 제련 등장 능력치 목록 | 목록 식별, 능력치 그룹, 능력치 종류, 능력치 등급, 능력치 수치와 표시 형식, 그룹·능력치별 등장 가중치, 사용 여부 |
+| 제련 비용 | 제련 재료 등급과 잠금 개수(0~3)별 소모 재료·소모 재화·소모량 |
+| 제련 기록 | 대상 장비, 사용 재료 등급, 잠금 위치, 변경 전·후 능력치, 선택 결과, 차감 내역, 남은 제련 가능 횟수 |
+
+- 제련 가능 장비의 최대 제련 능력치 수를 0으로 설정하면 데이터 오류로 처리한다.
+- 최대 제련 가능 횟수가 0인 장비는 제련을 실행할 수 없는 상태로 처리한다.
+- 최대 개수 4개를 넘는 설정, 같은 능력치의 중복 등장, 제련 레벨·경험치·숙련도, 성공·실패 확률과 실패 포인트, 강화 단계·착용 조건 변경 값은 정의하지 않는다.
+- 확정 전까지 개수 범위·등장 가중치·수치 범위·최대 제련 가능 횟수·비용·재료 필요 수량은 `[미정 수치]`로 둔다.
+
 
 
 <a id="system-220"></a>

@@ -7,7 +7,24 @@
 | 주제 | ABUSE_UPGRADE |
 | Legacy Source Sections |  |
 | 상태 | 현행 기준 / 개별 정책의 미정·보류·미개발 상태는 본문 유지 |
-| 의존 Module | [강화](../../modules/RH3-MG-220_ENHANCEMENT.md); [강화 전이](../../modules/RH3-MG-230_ENHANCEMENT_TRANSFER.md); [합성](../../modules/RH3-MG-240_SYNTHESIS.md); [분해](../../modules/RH3-MG-250_DISMANTLE.md); [장비 조합](../../modules/RH3-MG-260_EQUIPMENT_COMBINATION.md); [제작](../../modules/RH3-MG-270_CRAFTING.md) |
+| 의존 Module | [장비 성장·제련](../../modules/RH3-MG-215_EQUIPMENT_GROWTH.md); [강화](../../modules/RH3-MG-220_ENHANCEMENT.md); [강화 전이](../../modules/RH3-MG-230_ENHANCEMENT_TRANSFER.md); [합성](../../modules/RH3-MG-240_SYNTHESIS.md); [분해](../../modules/RH3-MG-250_DISMANTLE.md); [장비 조합](../../modules/RH3-MG-260_EQUIPMENT_COMBINATION.md); [제작](../../modules/RH3-MG-270_CRAFTING.md) |
+
+
+<a id="system-215"></a>
+
+## 장비 성장·제련 — abuse
+
+## 제련 전용 공격 시나리오
+
+- 장착 상태 판정을 우회해 장착 중 장비를 제련한다.
+- 모든 능력치를 잠근 상태로 제련을 실행해 비용 없이 결과를 받거나 실행 조건을 우회한다.
+- 동시 요청으로 재료·비용·제련 가능 횟수가 이중 차감되거나 차감 없이 결과가 생성된다.
+- 남은 제련 가능 횟수를 0 미만으로 만들거나 소진 뒤에도 제련한다.
+- 결과 비교 화면을 반복 호출하거나 재접속해 같은 실행의 추첨 결과를 다시 뽑는다.
+- 유지하기·변경하기 요청을 중복 전송해 결과를 두 번 적용하거나 이전 결과로 되돌린다.
+- 잠금 능력치와 같은 능력치를 새로 추첨받아 중복 제한을 우회한다.
+- 잠금 위치를 실행 중에 바꿔 능력치를 복제하거나 4개 상한을 넘긴다.
+- 제련 진행 중 장비를 장착·거래·분해·창고 이동해 소유권이나 결과를 이중으로 만든다.
 
 
 <a id="system-220"></a>

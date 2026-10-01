@@ -7,7 +7,25 @@
 | 주제 | METRICS_UPGRADE |
 | Legacy Source Sections | 12.4, 12.21, 12.22, 12.23, 12.24 |
 | 상태 | 현행 기준 / 개별 정책의 미정·보류·미개발 상태는 본문 유지 |
-| 의존 Module | [강화](../../modules/RH3-MG-220_ENHANCEMENT.md); [합성](../../modules/RH3-MG-240_SYNTHESIS.md); [분해](../../modules/RH3-MG-250_DISMANTLE.md); [장비 조합](../../modules/RH3-MG-260_EQUIPMENT_COMBINATION.md); [제작](../../modules/RH3-MG-270_CRAFTING.md) |
+| 의존 Module | [장비 성장·제련](../../modules/RH3-MG-215_EQUIPMENT_GROWTH.md); [강화](../../modules/RH3-MG-220_ENHANCEMENT.md); [합성](../../modules/RH3-MG-240_SYNTHESIS.md); [분해](../../modules/RH3-MG-250_DISMANTLE.md); [장비 조합](../../modules/RH3-MG-260_EQUIPMENT_COMBINATION.md); [제작](../../modules/RH3-MG-270_CRAFTING.md) |
+
+
+<a id="system-215"></a>
+
+## 장비 성장·제련 — metrics
+
+- 장비 등급·부위별 제련 실행 횟수
+- 제련 재료 등급별 사용량
+- 제련 1회당 평균 잠금 개수와 잠금 개수 분포
+- 유지하기·변경하기 선택 비율
+- 장비별 제련 가능 횟수 소진율
+- 능력치 종류·능력치 등급별 실제 등장 분포와 설정 가중치 대비 차이
+- 서버 결과와 클라이언트 표시가 다른 건수: 목표 0건
+- 같은 장비의 제련 능력치가 중복 생성된 건수: 목표 0건
+- 제련 능력치가 4개를 넘은 건수: 목표 0건
+- 장착 중 장비 또는 모든 능력치 잠금 상태에서 제련이 실행된 건수: 목표 0건
+- 재료·비용·제련 가능 횟수가 이중 차감되거나 차감 없이 결과가 생성된 건수: 목표 0건
+- 남은 제련 가능 횟수가 0 미만이 된 건수: 목표 0건
 
 
 <a id="system-220"></a>
