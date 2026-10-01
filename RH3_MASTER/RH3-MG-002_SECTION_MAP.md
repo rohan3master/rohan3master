@@ -97,7 +97,7 @@ Legacy 번호를 재정렬하거나 재사용하지 않는다. 해당 행에서 
 | 5.4 | 5.4 다층 전쟁 | [410][RH3-MG-410] · 5.4 | [data 410][RH3-MG-715-system-410]; [metrics 410][RH3-MG-735-system-410]; [release 410][RH3-MG-745-system-410]; [qa 410][RH3-MG-755-system-410] |  |
 | 5.5 | 5.5 전략적 대규모 전쟁 | [410][RH3-MG-410] · 5.5 | [data 410][RH3-MG-715-system-410]; [metrics 410][RH3-MG-735-system-410]; [release 410][RH3-MG-745-system-410]; [qa 410][RH3-MG-755-system-410] |  |
 | 5.6 | 5.6 영지·세금·통치 | [420][RH3-MG-420] · 5.6 | [abuse 420][RH3-MG-725-system-420]; [release 420][RH3-MG-745-system-420] |  |
-| 5.7 | 5.7 장비 조합·제작·성장 | [215][RH3-MG-215] · 5.7 | [release 215][RH3-MG-742-system-215] |  |
+| 5.7 | 5.7 장비 조합·제작·성장 | [215][RH3-MG-215] · 5.7 | [data 215][RH3-MG-713-system-215]; [abuse 215][RH3-MG-723-system-215]; [metrics 215][RH3-MG-733-system-215]; [release 215][RH3-MG-742-system-215]; [qa 215][RH3-MG-753-system-215] |  |
 | 5.8 | 5.8 PC 우선 전투와 자동화 경계 | [700][RH3-MG-700] · 5.8 | [data 700][RH3-MG-716-system-700]; [metrics 700][RH3-MG-736-system-700]; [qa 700][RH3-MG-756-system-700] |  |
 | 5.9 | 5.9 살아 있는 필드와 PvE의 전쟁 연결 | [500][RH3-MG-500] · 5.9 | [data 500][RH3-MG-716-system-500]; [metrics 500][RH3-MG-736-system-500]; [release 500][RH3-MG-746-system-500]; [qa 500][RH3-MG-756-system-500] |  |
 | 5.10 | 5.10 세계관·종족·퀘스트 | [520][RH3-MG-520] · 5.10 | [data 520][RH3-MG-716-system-520]; [metrics 520][RH3-MG-736-system-520]; [release 520][RH3-MG-746-system-520]; [qa 520][RH3-MG-756-system-520] |  |
@@ -851,7 +851,11 @@ Legacy 번호를 재정렬하거나 재사용하지 않는다. 해당 행에서 
 [RH3-MG-725-system-420]: support/abuse/RH3-MG-725_ABUSE_WAR.md#system-420
 [RH3-MG-745-system-420]: support/release/RH3-MG-745_RELEASE_WAR.md#system-420
 [RH3-MG-215]: modules/RH3-MG-215_EQUIPMENT_GROWTH.md
+[RH3-MG-713-system-215]: support/data/RH3-MG-713_DATA_UPGRADE.md#system-215
+[RH3-MG-723-system-215]: support/abuse/RH3-MG-723_ABUSE_UPGRADE.md#system-215
+[RH3-MG-733-system-215]: support/metrics/RH3-MG-733_METRICS_UPGRADE.md#system-215
 [RH3-MG-742-system-215]: support/release/RH3-MG-742_RELEASE_ITEM.md#system-215
+[RH3-MG-753-system-215]: support/qa/RH3-MG-753_QA_UPGRADE.md#system-215
 [RH3-MG-716-system-700]: support/data/RH3-MG-716_DATA_WORLD.md#system-700
 [RH3-MG-736-system-700]: support/metrics/RH3-MG-736_METRICS_WORLD.md#system-700
 [RH3-MG-756-system-700]: support/qa/RH3-MG-756_QA_WORLD.md#system-700
