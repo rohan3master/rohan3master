@@ -3,7 +3,7 @@
 | 항목 | 값 |
 |---|---|
 | 문서 코드 | RH3-MG-733 |
-| L2 Set Version | 1.69 |
+| L2 Set Version | 1.70 |
 | 주제 | METRICS_UPGRADE |
 | Legacy Source Sections | 12.4, 12.21, 12.22, 12.23, 12.24 |
 | 상태 | 현행 기준 / 개별 정책의 미정·보류·미개발 상태는 본문 유지 |
