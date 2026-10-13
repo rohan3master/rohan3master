@@ -3,7 +3,7 @@
 | 항목 | 값 |
 |---|---|
 | 문서 코드 | RH3-MG-260 |
-| L2 Set Version | 1.70 |
+| L2 Set Version | 1.71 |
 | 주제 | 장비 조합 |
 | Legacy Source Sections | 5.38 |
 | 상태 | 현행 기준 / 개별 정책의 미정·보류·미개발 상태는 본문 유지 |
