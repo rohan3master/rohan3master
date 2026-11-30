@@ -21,10 +21,10 @@ ZIP을 풀어 그 안의 파일을 고쳐도 GitHub 원본에는 반영되지 �
 
 ## 처음 한 번
 
-1. 이 비공개 저장소의 읽기 권한을 받는다.
-2. [현재 배포 페이지](https://github.com/leesujae17/RH3_MASTER/releases/latest)에서 **rohan3-master-setup.cmd**를 내려받아 일반 폴더에 저장한다. 프로젝트의 로한3_마스터지침_설정.cmd와 같은 파일이다.
+1. GitHub 개인 계정을 준비한다. 이 저장소는 공개 상태라 별도 읽기 권한을 받지 않아도 된다.
+2. [현재 배포 페이지](https://github.com/rohan3master/rohan3master/releases/latest)에서 **rohan3-master-setup.cmd**를 내려받아 일반 폴더에 저장한다. 프로젝트의 로한3_마스터지침_설정.cmd와 같은 파일이다.
 3. 파일을 실행한다. **메뉴 선택 없이 최신 기준 확인 → 필요한 갱신 → AI 연결 → 점검**을 진행한다.
-4. GitHub CLI가 없으면 설치하며, 첫 인증은 저장소 읽기 권한이 있는 개인 계정으로 진행한다.
+4. GitHub CLI가 없으면 설치하며, 첫 인증은 개인 GitHub 계정으로 진행한다.
 5. Cowork·로컬 Work는 표시되는 고정 기준 폴더를 프로젝트에 연결하고, 생성된 프로젝트_지침.txt를 프로젝트 지침에 저장한다.
 
 저장소 접근 권한 없이 관리자에게 압축 파일을 직접 받았다면 푼 폴더에서 같은 CMD를 실행한다. 어느 위치에 풀어도 된다. 최신 확인이 실패하면 함께 받은 기준 파일로 연결할지 물어보고, 그때는 최신 여부 자동 확인이 꺼진다. 나중에 저장소 접근이 가능해지면 같은 파일을 다시 실행한다.
@@ -82,7 +82,7 @@ Claude나 Codex를 평소처럼 열고 자연어로 요청하면 된다. 예: "�
 ## 처음 한 번
 
 ```
-git clone https://github.com/leesujae17/RH3_MASTER.git
+git clone https://github.com/rohan3master/rohan3master.git
 ```
 
 Clone 폴더에서 아래를 실행해 공동편집 환경을 확인한다. 이 점검은 파일과 Git 상태를 바꾸지 않는다.
