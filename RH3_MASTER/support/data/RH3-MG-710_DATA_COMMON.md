@@ -3,7 +3,7 @@
 | 항목 | 값 |
 |---|---|
 | 문서 코드 | RH3-MG-710 |
-| L2 Set Version | 1.71 |
+| L2 Set Version | 1.72 |
 | 주제 | DATA_COMMON |
 | Legacy Source Sections | 9, 10 |
 | 상태 | 현행 기준 / 개별 정책의 미정·보류·미개발 상태는 본문 유지 |
