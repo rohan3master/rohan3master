@@ -1912,7 +1912,7 @@ $SetupVersion = '7.2'
 $script:RuntimeOnly = $false
 $script:AutomaticMode = $false
 $script:LastChangeCount = 0
-$DefaultRepository = 'leesujae17/RH3_MASTER'
+$DefaultRepository = 'rohan3master/rohan3master'
 $RootNames = @('AGENTS.md','CLAUDE.md','GEMINI.md','로한3_프로젝트_마스터_지침.md','기획서 비주얼 작업 지침.md')
 $Begin = '## BEGIN ROHAN3-MASTER-ROUTER'
 $End = '## END ROHAN3-MASTER-ROUTER'
@@ -2470,7 +2470,7 @@ function Release-Package([object]$B,[object]$L) {
 설정 도우미를 실행하면 메뉴 선택 없이 최신 정식 기준 확인, 다운로드·검증, AI 연결, 연결 점검을 진행한다.
 설정 도우미와 팀원 사용 안내는 저장소 README에서 확인한다.
 
-원본 관리: 팀 전용 Private 저장소에 현재 Runtime 다섯 파일과 RH3_MASTER를 같은 커밋으로 관리한다.
+원본 관리: 팀 원본 저장소에 현재 Runtime 다섯 파일과 RH3_MASTER를 같은 커밋으로 관리한다.
 배포 묶음에는 과거 백업, 작업기록, 계정 정보, 다른 산출물, 실행 파일을 넣지 않는다.
 관리자 작성규범은 관리자 작업 사본에서 별도로 관리한다. 이 팀 배포본은 일반 개발·기획용이다.
 

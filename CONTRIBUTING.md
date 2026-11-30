@@ -18,7 +18,7 @@ RH3_MASTER.zip을 풀어 그 안을 고쳐도 GitHub 원본에 반영되지 않�
 ## 2. 처음 한 번
 
 ```
-git clone https://github.com/leesujae17/RH3_MASTER.git
+git clone https://github.com/rohan3master/rohan3master.git
 ```
 
 Clone 폴더에서 환경을 점검한다. 파일과 Git 상태를 바꾸지 않는 읽기 전용 점검이다.
