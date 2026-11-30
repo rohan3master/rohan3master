@@ -3050,7 +3050,7 @@ function Show-OpenPullRequests([string]$Source,[string]$Branch,[string]$DefaultB
         return
     }
     $prs=@()
-    try { $prs=@($listed.Text | ConvertFrom-Json) } catch { Maintainer-Row $Rows '열린 PR' '안내' 'PR 목록을 해석하지 못했습니다.'; return }
+    try { $parsed=$listed.Text | ConvertFrom-Json; $prs=@($parsed | Where-Object { $null -ne $_ }) } catch { Maintainer-Row $Rows '열린 PR' '안내' 'PR 목록을 해석하지 못했습니다.'; return }
     $others=@($prs | Where-Object { $_.headRefName -ne $Branch })
     if (-not $others.Count) { Maintainer-Row $Rows '열린 PR' '준비' '다른 관리자의 열린 PR 없음'; return }
     $mine=New-Object Collections.Generic.List[string]
