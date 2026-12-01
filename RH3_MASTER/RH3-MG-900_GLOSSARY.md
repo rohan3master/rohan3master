@@ -24,6 +24,8 @@
 | 분해 | 공식 표기: 분해 | [5.37](modules/RH3-MG-250_DISMANTLE.md#s-5-37) |
 | 장비 조합 | 공식 표기: 장비 조합 | [5.38](modules/RH3-MG-260_EQUIPMENT_COMBINATION.md#s-5-38) |
 | 제작 | 공식 표기: 제작 | [5.39](modules/RH3-MG-270_CRAFTING.md#s-5-39) |
+| 제작식 | 공식 표기: 제작식(Craft Recipe). 제작 대상·필요 재료·비용·확률을 정한 제작 단위이며 `레시피`·`제작 레시피`로 적지 않는다. | [5.39.4](modules/RH3-MG-270_CRAFTING.md#s-5-39-4) |
+| 대성공 | 강화 전이(5.35.3)와 제작(5.39.8)이 각각 정의하는 별도 결과 구분. 강화의 결과(성공·손상·파괴)에 속하지 않는다. | [5.39.8](modules/RH3-MG-270_CRAFTING.md#s-5-39-8) |
 | PvP | PvP 콘텐츠·공통 전쟁 기준 | [5.22](modules/RH3-MG-410_WAR.md#s-5-22) |
 | PK | 일반 PK 판정·성향·패널티 기준 | [5.32](modules/RH3-MG-430_PK.md#s-5-32) |
 | 수호석 | 공식 표기: 수호석 | [5.23.8](modules/RH3-MG-420_SIEGE.md#s-5-23-8) |
