@@ -51,3 +51,9 @@
 | 차단 대상 | 공식 표기: 차단 대상. 차단 등록한 다른 플레이어이며 그 캐릭터가 보낸 채팅(귓속말 포함)·우편을 받지 않는다. 공격·이동 차단과 구별한다. | [경계·차단](modules/RH3-MG-470_SOCIAL.md#h-watch-block) |
 | 즉시이동 | 공식 표기: 즉시이동. 크론을 내고 퀘스트 목적지나 공유 위치로 좌표 워프하는 기능이다. | [퀘스트 즉시이동](modules/RH3-MG-540_QUEST.md#h-quest-quick-move) |
 | 보상 받기 유형 | NPC 보고형·직접 완료형 2종 | [보상 받기 유형](modules/RH3-MG-540_QUEST.md#h-quest-reward-claim) |
+| AUTO | 공식 표기: AUTO. 자동 전투를 켜고 끄는 기능이며 사냥 도우미가 아니다. 퀘스트 자동 진행 상태는 QUEST로 적는다. | [자동 전투(AUTO)](modules/RH3-MG-700_COMBAT_UI.md#h-auto-combat) |
+| PvP 중 | 다른 플레이어와 피해를 주고받은 뒤 마지막 피해부터 10초까지의 상태. PvP 콘텐츠 지역 안에서는 계속 PvP 중이다. | [자동 물약](modules/RH3-MG-700_COMBAT_UI.md#h-auto-potion) |
+| 적대 대상 | 적대 길드원·분쟁지역 상대 진영·나를 선공한 플레이어를 묶은 표시 관계. PK 판정을 바꾸지 않는다. | [적대 대상과 머리 위 색](modules/RH3-MG-700_COMBAT_UI.md#h-hostile-target) |
+| 몬스터 등급 | 일반·정예·네임드·보스 4단계. 아이템 등급과 구별한다. | [5.25.4](modules/RH3-MG-500_PVE.md#s-5-25-4) |
+| 악인 | 성향 단계 중 마지막 단계. `무법 상태`로 적지 않는다(무법 지역과 구별). | [5.32.8](modules/RH3-MG-430_PK.md#s-5-32-8) |
+| 스트링 키 | 공식 표기: 스트링 키. 스트링 테이블의 키 시작 값(`StrSys_` 등) 뒤에 상세 키를 붙인 문구 호출 키. | [스트링 테이블](modules/RH3-MG-700_COMBAT_UI.md#h-string-table) |
