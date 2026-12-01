@@ -39,3 +39,10 @@
 | 인벤토리·창고 | 보관과 이동의 공식 표기 | [5.44](modules/RH3-MG-320_INVENTORY.md#s-5-44) |
 | 퀘스트 | 메인·서브·미션·업적·가이드의 상위 표기 | [5.47](modules/RH3-MG-540_QUEST.md#s-5-47) |
 | 무기 외형 | 공식 병기: 무기 외형(웨폰 아티팩트) | [무기 외형](modules/RH3-MG-285_WEAPON_ARTIFACT.md) |
+| 리전 | 공식 표기: 리전(Region). 여러 월드를 묶는 서버 운영 권역. 리마 등 지역 명칭에 쓰지 않는다. | [공간 계층](modules/RH3-MG-520_WORLD.md#h-world-hierarchy) |
+| 월드 | 공식 표기: 월드(World). 리전에 소속되는 게임 서버 단위이며 서버와 같은 단위다. | [공간 계층](modules/RH3-MG-520_WORLD.md#h-world-hierarchy) |
+| 지역 | 공식 표기: 지역(Area). 월드에 소속되는 큰 공간 단위이며 필드와 같은 대상이다. PK 지역 타입(안전 지역 등)과 구별한다. | [공간 계층](modules/RH3-MG-520_WORLD.md#h-world-hierarchy) |
+| 존 | 공식 표기: 존(Zone). 지역에 소속되며 Map ID로 구분하는 맵 단위. 존 유형은 멀티·인스턴스·멀티인스턴스이며 존 유형 표기는 `멀티인스턴스`로 붙여 쓴다. 멀티 인스턴스 레벨(5.47.4)은 존 유형이 아니다. | [존 유형](modules/RH3-MG-520_WORLD.md#h-world-zone-type) |
+| 섹터 | 공식 표기: 섹터(Sector). 존에 소속되는 공간 단위. 섹터 유형은 마을·사냥터·거점·텔레포트. | [섹터 유형과 구역](modules/RH3-MG-520_WORLD.md#h-world-sector-type) |
+| 채널 | 공식 표기: 채널(Channel). 섹터에 설정하는 인원 분산 설정이며 공간 계층 단위가 아니다. 채팅 채널(5.45)과 구별한다. | [5.28.5](modules/RH3-MG-520_WORLD.md#s-5-28-5) |
+| 구역 | 공식 표기: 구역(SubArea). 섹터에 설정하는 규칙 적용 범위이며 공간 계층 단위가 아니다. 분쟁지역 하위 구역(5.20.3)과 구별한다. | [섹터 유형과 구역](modules/RH3-MG-520_WORLD.md#h-world-sector-type) |
