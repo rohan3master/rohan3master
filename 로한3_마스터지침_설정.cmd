@@ -2197,7 +2197,7 @@ function Plan-Guide([object]$B,[object]$L) {
 ## 팀 배포와 갱신
 
 GitHub 방식: 팀원에게 설정 CMD를 한 번 전달한다. 파일을 실행하면 메뉴 선택 없이 기본 저장소 $($DefaultRepository)의 최신 정식 Release를 비교·다운로드·검증하고 모든 AI 연결을 갱신한 뒤 자동 점검한다.
-최초 실행에는 GitHub CLI 설치와 저장소 읽기 권한이 있는 개인 계정 로그인이 필요하다.
+공개 저장소는 GitHub CLI 설치나 로그인 없이 최신 정식 Release를 확인한다. 공개 확인이 되지 않는 비공개 저장소만 GitHub CLI와 읽기 권한이 있는 개인 계정 로그인이 필요하다.
 v7.2 최초 설정 이후에는 로컬 명령을 실행할 수 있는 AI가 새 로한3 요청에서 AGENTS 0.2를 따라 자동으로 버전을 확인한다. 원래 다운로드한 CMD는 보관하지 않아도 된다. 실행기는 $($L.Base)\runtime\rohan3-master-sync.cmd에 설치한다.
 자동 확인은 메뉴·추가 설치·로그인을 시작하지 않는다. 인증 만료나 실행기 최소 버전 오류가 실제로 있을 때만 설정 CMD를 다시 실행한다. 웹 업로드만 가능한 환경에는 이 자동 확인이 적용되지 않는다.
 기준 위치는 사용자 LocalAppData의 Rohan3MasterSetup/library/current로 고정한다. Cowork와 로컬 ChatGPT Work에서 이 폴더를 처음 한 번 연결한다.
@@ -2406,7 +2406,7 @@ function Ensure-GitHub([object]$L) {
 }
 function GitHub-Command([string[]]$Arguments) {
     $gh=Get-Command gh.exe -ErrorAction SilentlyContinue
-    if (-not $gh) { throw 'GitHub 갱신에는 GitHub CLI가 필요합니다. https://cli.github.com 에서 설치 후 gh auth login으로 로그인하세요. 기존 기준은 유지합니다.' }
+    if (-not $gh) { throw '공개 확인이 안 되는 저장소는 GitHub CLI가 필요합니다. https://cli.github.com 에서 설치 후 gh auth login으로 로그인하세요. 기존 기준은 유지합니다.' }
     $si=New-Object Diagnostics.ProcessStartInfo
     $si.FileName=$gh.Source
     $quoted=@($Arguments | ForEach-Object {
@@ -2448,7 +2448,7 @@ function Save-GitHub([string]$Source,[object]$L) {
     Commit-Writes $dummy $L
     Write-Host "[저장소 등록] $repo"
     Write-Host '이제 설정 파일을 다시 실행하면 선택 없이 최신 정식 Release와 비교합니다.'
-    Write-Host '팀 전용 Private 저장소에 읽기 권한을 받고 gh auth login으로 개인 계정 로그인하세요. 토큰을 이 설정 파일에 넣지 않습니다.'
+    Write-Host '공개 저장소는 로그인 없이 확인합니다. 비공개 저장소는 읽기 권한을 받고 gh auth login으로 개인 계정 로그인하세요. 토큰을 이 설정 파일에 넣지 않습니다.'
 }
 function Release-Package([object]$B,[object]$L) {
     Add-Type -AssemblyName System.IO.Compression
@@ -2474,7 +2474,7 @@ function Release-Package([object]$B,[object]$L) {
 배포 묶음에는 과거 백업, 작업기록, 계정 정보, 다른 산출물, 실행 파일을 넣지 않는다.
 관리자 작성규범은 관리자 작업 사본에서 별도로 관리한다. 이 팀 배포본은 일반 개발·기획용이다.
 
-팀원: 설정 CMD 실행 -> 최초 GitHub 개인 계정 로그인 -> 자동 연결·갱신·점검.
+팀원: 설정 CMD 실행 -> 자동 연결·갱신·점검. 공개 저장소는 GitHub 로그인이 필요 없다.
 Cowork·로컬 Work의 첫 폴더 연결과 웹 업로드 사본 교체는 각 앱에서 진행한다.
 이후 같은 CMD를 다시 실행하면 최신 정식 기준과 비교한다. 이미 최신이면 큰 ZIP은 다시 받지 않는다.
 CMD 자체 업데이트가 필요한 배포는 minimumSetupVersion 검사로 안내한다.
@@ -2506,8 +2506,8 @@ function Team-Package([object]$B,[object]$L) {
         '그 다음부터는 평소처럼 AI에게 한국어로 요청하면 됩니다.',
         '예: 로한3 파티 던전 보상 구조 기획해줘.',
         '',
-        '저장소 읽기 권한이 있으면 실행할 때마다 최신 기준을 자동으로 확인합니다.',
-        '권한이 없으면 함께 받은 이 파일로 연결할지 물어봅니다. 그때는 최신 확인이 꺼집니다.',
+        '인터넷에 연결되어 있으면 GitHub 로그인 없이 최신 기준을 자동으로 확인합니다.',
+        '확인이 안 되면 함께 받은 이 파일로 연결할지 물어봅니다. 그때는 최신 확인이 꺼집니다.',
         '',
         ('기준 L2 Set '+$B.Version+' / 파일 '+$B.Files.Count+'개'),
         ('배포 검증값 '+$B.Digest)
@@ -2666,24 +2666,90 @@ function Activate-Release([object]$B,[object]$L,[string]$InstallerRoot) {
         Write-Host '새 AI 세션에서 사용하세요. Cowork·로컬 Work는 이 고정 폴더를 연결합니다. 웹 업로드 사본은 별도 교체가 필요합니다.'
     }
 }
+# Plain HTTPS reads of a public repository's latest formal Release. These are web URLs, not the REST API, so no token is needed.
+function Public-Request([string]$Url,[bool]$Follow) {
+    try { [Net.ServicePointManager]::SecurityProtocol=[Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
+    $req=[Net.HttpWebRequest]::Create($Url)
+    $req.UserAgent='rohan3-master-setup/'+$SetupVersion
+    $req.AllowAutoRedirect=$Follow
+    $limit=60000
+    if ($RuntimeOnly) { $limit=15000 }
+    $req.Timeout=$limit
+    $req.ReadWriteTimeout=$limit
+    if ($req.Proxy) { $req.Proxy.Credentials=[Net.CredentialCache]::DefaultNetworkCredentials }
+    $req
+}
+function Public-Response([object]$Request,[bool]$AllowError) {
+    try { return $Request.GetResponse() }
+    catch {
+        $ex=$_.Exception
+        while ($ex -and -not ($ex -is [Net.WebException])) { $ex=$ex.InnerException }
+        if ($AllowError -and $ex -and $ex.Response) { return $ex.Response }
+        throw "GitHub 연결 실패: $($_.Exception.Message)"
+    }
+}
+function Public-LatestTag([string]$Repo) {
+    $req=Public-Request ('https://github.com/'+$Repo+'/releases/latest') $false
+    $req.Method='HEAD'
+    $res=Public-Response $req $true
+    try { $code=[int]$res.StatusCode; $location=[string]$res.Headers['Location'] } finally { $res.Close() }
+    $m=[regex]::Match($location,'^https://github\.com/'+[regex]::Escape($Repo)+'/releases/tag/(v\d+\.\d+)$','IgnoreCase')
+    if ($code -lt 300 -or $code -ge 400 -or -not $m.Success) { throw "공개 정식 Release를 찾지 못했습니다 (HTTP $code)." }
+    $m.Groups[1].Value
+}
+function Public-Download([string]$Repo,[string]$Tag,[string]$Name,[string]$Dir,[long]$Limit) {
+    $req=Public-Request ('https://github.com/'+$Repo+'/releases/download/'+$Tag+'/'+$Name) $true
+    $res=Public-Response $req $false
+    try {
+        if ($res.ContentLength -gt $Limit) { throw "공개 Release 파일 크기 제한 초과: $Name" }
+        $in=$res.GetResponseStream()
+        $out=[IO.File]::Open((Join-Path $Dir $Name),[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
+        try {
+            $buffer=New-Object byte[] 65536
+            $total=0L
+            while (($read=$in.Read($buffer,0,$buffer.Length)) -gt 0) {
+                $total+=$read
+                if ($total -gt $Limit) { throw "공개 Release 파일 크기 제한 초과: $Name" }
+                $out.Write($buffer,0,$read)
+            }
+        } finally { $out.Dispose(); $in.Dispose() }
+    } finally { $res.Close() }
+}
 function Update-GitHub([object]$L,[string]$InstallerRoot) {
-    if (-not $RuntimeOnly) { Ensure-GitHub $L }
     $cfgPath=Join-Path $L.Base 'github.json'
     $cfg=[pscustomobject]@{schema=1;repository=$DefaultRepository;channel='release'}
     if (Test-Path -LiteralPath $cfgPath) { $cfg=Read-Text $cfgPath | ConvertFrom-Json }
     if ($cfg.schema -ne 1 -or $cfg.channel -ne 'release') { throw 'GitHub 설정 형식 오류' }
     $repo=Repo-Name $cfg.repository
     Write-Host "[조회] $repo 최신 정식 Release"
-    $meta=GitHub-Command @('release','view','--repo',$repo,'--json','tagName,isDraft,isPrerelease,assets') | ConvertFrom-Json
-    if ($meta.isDraft -or $meta.isPrerelease -or $meta.tagName -notmatch '^v(\d+\.\d+)$') { throw 'v숫자.숫자 형식의 정식 Release만 적용할 수 있습니다.' }
-    $remoteVersion=$Matches[1]
-    $names=@($meta.assets | ForEach-Object { $_.name })
-    foreach ($name in @('release.json','rohan3-master.zip')) {
-        if (@($names | Where-Object { $_ -ceq $name }).Count -ne 1) { throw "Release 첨부 파일 누락 또는 중복: $name" }
-    }
     $dir=Check-Target (Join-Path $L.Base ('downloads/'+[Guid]::NewGuid().ToString('N'))) $InstallerRoot
     [void][IO.Directory]::CreateDirectory($dir)
-    [void](GitHub-Command @('release','download',$meta.tagName,'--repo',$repo,'--pattern','release.json','--dir',$dir))
+    # A public repository needs no GitHub CLI or login. gh stays as the fallback for private repositories.
+    $public=$true
+    $tag=''
+    try {
+        $tag=Public-LatestTag $repo
+        Public-Download $repo $tag 'release.json' $dir 1048576
+    } catch {
+        $public=$false
+        $reason=$_.Exception.Message
+        $partial=Join-Path $dir 'release.json'
+        if (Test-Path -LiteralPath $partial) { Remove-Item -LiteralPath $partial -Force }
+        Write-Host "[안내] 로그인 없는 공개 확인 실패: $reason GitHub CLI로 다시 확인합니다."
+        try {
+            if (-not $RuntimeOnly) { Ensure-GitHub $L }
+            $meta=GitHub-Command @('release','view','--repo',$repo,'--json','tagName,isDraft,isPrerelease,assets') | ConvertFrom-Json
+            if ($meta.isDraft -or $meta.isPrerelease -or [string]$meta.tagName -notmatch '^v\d+\.\d+$') { throw 'v숫자.숫자 형식의 정식 Release만 적용할 수 있습니다.' }
+            $names=@($meta.assets | ForEach-Object { $_.name })
+            foreach ($name in @('release.json','rohan3-master.zip')) {
+                if (@($names | Where-Object { $_ -ceq $name }).Count -ne 1) { throw "Release 첨부 파일 누락 또는 중복: $name" }
+            }
+            $tag=[string]$meta.tagName
+            [void](GitHub-Command @('release','download',$tag,'--repo',$repo,'--pattern','release.json','--dir',$dir))
+        } catch { throw "로그인 없는 공개 확인 실패: $reason / GitHub CLI 확인 실패: $($_.Exception.Message)" }
+    }
+    if ($tag -notmatch '^v(\d+\.\d+)$') { throw 'v숫자.숫자 형식의 정식 Release만 적용할 수 있습니다.' }
+    $remoteVersion=$Matches[1]
     $manifest=Read-Release $dir
     if ($manifest.version -ne $remoteVersion) { throw 'Release 태그와 내부 버전이 다릅니다.' }
     $current=Join-Path $L.Base 'library/current'
@@ -2695,11 +2761,11 @@ function Update-GitHub([object]$L,[string]$InstallerRoot) {
             Setup $old $L; Write-Host '[최신] 큰 압축 파일을 다시 받지 않았습니다.'; return
         }
     }
-    [void](GitHub-Command @('release','download',$meta.tagName,'--repo',$repo,'--pattern','rohan3-master.zip','--dir',$dir))
+    if ($public) { Public-Download $repo $tag 'rohan3-master.zip' $dir 67108864 }
+    else { [void](GitHub-Command @('release','download',$tag,'--repo',$repo,'--pattern','rohan3-master.zip','--dir',$dir)) }
     $b=Expand-Release $dir $manifest
     Activate-Release $b $L $InstallerRoot
 }
-
 # Installed transport: current policy data only, no account configuration or login prompts.
 function Enter-SyncLock([object]$L,[string]$Source) {
     $path=Check-Target (Join-Path $L.Base 'sync.lock') $Source
@@ -2752,8 +2818,7 @@ function Agent-Check {
             if ($state.SyncMode -ne 'github' -or (Full-Path $state.Source) -ine $current) { throw '설치 기록의 동기화 경로가 올바르지 않습니다.' }
             $before=Bundle $current
             if ($before.Digest -ne $state.Digest) { throw '현재 기준이 설치 기록과 다릅니다. 로컬 변경을 자동 덮어쓰지 않았습니다.' }
-            # Native authentication inspection is noninteractive; never install tools or start login here.
-            [void](GitHub-Command @('auth','status','--hostname','github.com'))
+            # Public HTTPS first; gh is only a fallback. Never install tools or start login here.
             & { Update-GitHub $l $runtime } 6>$null
             $b=Bundle $current
             $saved=Read-Text $statePath | ConvertFrom-Json
