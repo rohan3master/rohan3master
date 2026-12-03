@@ -2499,12 +2499,12 @@ $ClaudeSkillsUrl = 'https://claude.ai/customize/skills'
 $SkillDocument = @'
 ---
 name: rohan3-master
-description: 로한3(Rohan3, RH3) 게임의 개발·기획·검토 요청에 사용한다. 시스템·콘텐츠·밸런스·세계관·UI 기획, 기획서·PPT·표·구조도 작성, 기존 기획서 검토에서 로한3 공통 마스터 지침의 현재 기준을 준비해 적용한다. 일반 지식으로 로한3 규칙을 추정하지 않고 이 스킬의 절차로 확인한 현재 기준만 사용한다. Use for any Rohan3 (RH3) game design, planning, document or review request. It loads the current Rohan3 master guidelines before answering.
+description: 로한3(Rohan3, RH3) 게임의 개발·기획·검토·문서 작업 요청에 사용한다. 답하기 전에 로한3 공통 마스터 지침의 현재 기준을 준비해 적용한다. Use for any Rohan3 (RH3) game design, planning or review request.
 ---
 
 # 로한3 공통 마스터 지침 적용
 
-로한3 요청을 받으면 답하기 전에 아래 순서로 현재 기준을 준비하고 그 기준의 AGENTS.md를 따른다.
+로한3 요청을 받으면 답하기 전에 아래 순서로 현재 기준을 준비하고 그 기준의 AGENTS.md를 따른다. 일반 지식으로 로한3 규칙을 추정하지 않고 이 절차로 확인한 현재 기준만 사용한다.
 
 ## 1. 이 스킬을 쓰지 않는 환경
 
@@ -2579,6 +2579,7 @@ MAX_FILE = 10 * 1024 * 1024
 MAX_TOTAL = 50 * 1024 * 1024
 MAX_ZIP = 64 * 1024 * 1024
 MARKER = ".rohan3-ready"
+STORE_NAME = re.compile(r"^[A-Za-z0-9_./-]+$")
 
 
 class Skip(Exception):
@@ -2816,7 +2817,21 @@ def bundled_manifest():
 
 
 def from_bundle(manifest, dest):
-    extract_verified(os.path.join(BUNDLE_DIR, "baseline.zip"), manifest, dest)
+    # The bundled set is stored as plain files. Names that are not ASCII are stored under the name in "store".
+    files_dir = os.path.join(BUNDLE_DIR, "files")
+    reset_dir(dest)
+    for row in manifest["files"]:
+        store = row.get("store") or row["path"]
+        parts = store.split("/")
+        if not STORE_NAME.match(store) or ".." in parts or "" in parts:
+            raise Skip("bundled file name: %s" % row["path"])
+        source = os.path.join(files_dir, *parts)
+        if not inside(source, files_dir) or not os.path.isfile(source):
+            raise Skip("bundled file missing: %s" % row["path"])
+        target = os.path.join(dest, *row["path"].split("/"))
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        shutil.copyfile(source, target)
+    verify_tree(dest, manifest)
     return manifest
 
 
@@ -2934,28 +2949,36 @@ function Skill-Package([object]$B,[object]$L) {
     $repo=$DefaultRepository
     $cfgPath=Join-Path $L.Base 'github.json'
     if (Test-Path -LiteralPath $cfgPath) { $repo=Repo-Name ((Read-Text $cfgPath | ConvertFrom-Json).repository) }
-    $inner=@($B.Files | ForEach-Object { [pscustomobject]@{Name=$_.path; Bytes=[IO.File]::ReadAllBytes((Join-Path $B.Source $_.path))} })
-    [byte[]]$baseline=Zip-Deterministic $inner
-    $manifest=[ordered]@{schema=1; version=$B.Version; digest=$B.Digest; archive='baseline.zip'; archiveSHA256=(Hash-Bytes $baseline); files=$B.Files}
+    $prefix=$ClaudeSkillName+'/'
+    # claude.ai rejects a zip inside the skill zip, so the bundled set is stored as plain files with ASCII names.
+    $rows=New-Object Collections.Generic.List[object]
+    $files=New-Object Collections.Generic.List[object]
+    $used=@{}
+    foreach ($row in $B.Files) {
+        $store=[string]$row.path
+        if ($store -notmatch '^[A-Za-z0-9_./-]+$') { $store='nonascii/'+$row.sha256.Substring(0,16)+'.md' }
+        if ($used.ContainsKey($store) -or $store -match '(^|/)SKILL\.md$') { throw "스킬에 넣을 파일 이름이 겹칩니다: $($row.path)" }
+        $used[$store]=$true
+        $rows.Add([pscustomobject]@{path=$row.path; bytes=$row.bytes; sha256=$row.sha256; store=$store})
+        $files.Add([pscustomobject]@{Name=$prefix+'baseline/files/'+$store; Bytes=[IO.File]::ReadAllBytes((Join-Path $B.Source $row.path))})
+    }
+    $manifest=[ordered]@{schema=1; version=$B.Version; digest=$B.Digest; files=$rows.ToArray()}
     $manifestText=($manifest | ConvertTo-Json -Depth 8).Replace("`r`n","`n")+"`n"
     $doc=$SkillDocument.Replace("`r`n","`n")+"`n"
     $sync=$SkillSyncScript.Replace("`r`n","`n").Replace('__ROHAN3_REPOSITORY__',$repo)+"`n"
-    $prefix=$ClaudeSkillName+'/'
-    $entries=@(
-        [pscustomobject]@{Name=$prefix+'SKILL.md'; Bytes=$Utf8.GetBytes($doc)},
-        [pscustomobject]@{Name=$prefix+'scripts/sync.py'; Bytes=$Utf8.GetBytes($sync)},
-        [pscustomobject]@{Name=$prefix+'baseline/baseline.json'; Bytes=$Utf8.GetBytes($manifestText)},
-        [pscustomobject]@{Name=$prefix+'baseline/baseline.zip'; Bytes=$baseline}
-    )
-    [byte[]]$zipBytes=Zip-Deterministic $entries
+    $entries=New-Object Collections.Generic.List[object]
+    $entries.Add([pscustomobject]@{Name=$prefix+'SKILL.md'; Bytes=$Utf8.GetBytes($doc)})
+    $entries.Add([pscustomobject]@{Name=$prefix+'scripts/sync.py'; Bytes=$Utf8.GetBytes($sync)})
+    $entries.Add([pscustomobject]@{Name=$prefix+'baseline/baseline.json'; Bytes=$Utf8.GetBytes($manifestText)})
+    foreach ($file in $files) { $entries.Add($file) }
+    [byte[]]$zipBytes=Zip-Deterministic $entries.ToArray()
     $path=Join-Path $L.Base ('claude-skill/'+$ClaudeSkillName+'.zip')
     $Writes.Clear(); $BackupRows.Clear()
     Plan-Write $path $zipBytes $B.Source
     $changed=$Writes.Count
     Commit-Writes $B $L
     [pscustomobject]@{Path=(Full-Path $path); Changed=$changed; Version=$B.Version; Repository=$repo}
-}
-function Skill-Offer([object]$S) {
+}function Skill-Offer([object]$S) {
     Write-Host ''
     Write-Host "[Claude 채팅 / Cowork 스킬] $($S.Path)"
     Write-Host "기준 L2 Set $($S.Version) 포함. 이후 최신 기준은 스킬이 $($S.Repository) 에서 직접 확인하므로 다시 올리지 않아도 됩니다."
