@@ -2,7 +2,7 @@
 | 항목 | 값 |
 |---|---|
 | 문서 코드 | RH3-MG-480 |
-| L2 Set Version | 1.79 |
+| L2 Set Version | 1.80 |
 | 주제 | 파티 |
 | Legacy Source Sections | 5.46 |
 | 상태 | 현행 기준 / 개별 정책의 미정·보류·미개발 상태는 본문 유지 |
