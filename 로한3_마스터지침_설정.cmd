@@ -2221,9 +2221,12 @@ Codex는 AGENTS.override.md가 있으면 실제 우선 파일에 연결하며, 필요한 경우 문서 
 사용자 지정 프로필·서버·WSL·별도 컨테이너는 각 환경의 설정이므로 이 Windows 설정과 구분한다.
 AI 실행 프로그램이 없다면 해당 공식 앱/CLI 설치와 개인 계정 로그인이 필요하다. 마스터 연결 자체에는 API 키가 필요 없다.
 
-## Claude Cowork
+## Claude 채팅 / Cowork
 
-프로젝트의 컨텍스트에서 위 로컬 기준 폴더를 추가하고, 프로젝트 지침에 이 폴더의 프로젝트_지침.txt 내용을 넣는다.
+Claude 채팅과 Cowork는 이 PC의 지침 파일을 읽지 않고 claude.ai 계정의 스킬을 사용한다. 설정 CMD를 /claudeskill 옵션으로 실행하면 rohan3-master.zip 스킬을 만든다.
+조직(Team / Enterprise) 계정은 소유자가 조직 설정에 이 zip을 한 번 올리면 모든 구성원에게 적용된다. 개인 계정은 Customize > Skills에서 각자 한 번 올린다.
+스킬은 요청마다 저장소의 최신 정식 Release를 직접 확인하므로 기준이 바뀌어도 다시 올리지 않는다. 계정 설정에서 코드 실행 및 파일 생성이 켜져 있어야 한다.
+스킬 없이 Cowork 프로젝트에 직접 연결하려면 프로젝트의 컨텍스트에서 위 로컬 기준 폴더를 추가하고, 프로젝트 지침에 이 폴더의 프로젝트_지침.txt 내용을 넣는다.
 과업의 작업 폴더가 다르면 기준 폴더와 작업 폴더를 모두 연결한다. 정책 파일 경로만 적어서는 파일 접근이 생기지 않는다.
 이 설정기는 Cowork 계정의 프로젝트·메모리를 직접 바꾸지 않는다. 로컬 Claude Code 지침 설치와 프로젝트 연결은 별도다.
 
@@ -2490,7 +2493,485 @@ L2 Set Version: $($B.Version)
 }
 # Builds the archive handed directly to teammates: the verified policy set plus
 # this setup file. Administrator-only documents are never included.
-function Team-Package([object]$B,[object]$L) {
+# Claude chat and Cowork load account skills, not this PC's instruction files. The skill below is packaged on request.
+$ClaudeSkillName = 'rohan3-master'
+$ClaudeSkillsUrl = 'https://claude.ai/customize/skills'
+$SkillDocument = @'
+---
+name: rohan3-master
+description: 로한3(Rohan3, RH3) 게임의 개발·기획·검토 요청에 사용한다. 시스템·콘텐츠·밸런스·세계관·UI 기획, 기획서·PPT·표·구조도 작성, 기존 기획서 검토에서 로한3 공통 마스터 지침의 현재 기준을 준비해 적용한다. 일반 지식으로 로한3 규칙을 추정하지 않고 이 스킬의 절차로 확인한 현재 기준만 사용한다. Use for any Rohan3 (RH3) game design, planning, document or review request. It loads the current Rohan3 master guidelines before answering.
+---
+
+# 로한3 공통 마스터 지침 적용
+
+로한3 요청을 받으면 답하기 전에 아래 순서로 현재 기준을 준비하고 그 기준의 AGENTS.md를 따른다.
+
+## 1. 이 스킬을 쓰지 않는 환경
+
+사용자 지침에 `ROHAN3-MASTER-ROUTER` 블록이 있고 Windows 호스트 명령을 실행할 수 있으면(Claude Code 등) 그 블록의 동기화 절차와 기준 폴더를 사용한다. 이 스킬의 2번을 실행하지 않는다. 두 기준을 섞지 않는다.
+
+## 2. 현재 기준 준비
+
+새 로한3 요청마다 한 번, 이 스킬 폴더에서 실행한다. 같은 요청 안에서는 다시 실행하지 않는다.
+
+    python3 scripts/sync.py
+
+python3가 없으면 python으로 실행한다. 출력 마지막 줄의 JSON을 읽는다.
+
+| 값 | 의미 | 처리 |
+|---|---|---|
+| latestVerified true | 최신 정식 기준을 확인했다 | version과 agentsPath를 사용한다 |
+| latestVerified false | 최신 확인에 실패해 스킬에 든 기준을 쓴다 | 그 기준으로 작업하고 완료 보고에 최신 여부 미확인과 version을 적는다. 최신 확인이 필요한 판정은 보류한다 |
+| status error | 기준을 준비하지 못했다 | message를 알리고 로한3 규칙을 추정해 확정하지 않는다 |
+
+코드를 실행할 수 없는 환경이면 기준을 읽을 수 없다고 알리고 내용을 추정하지 않는다.
+
+## 3. 기준 적용
+
+1. agentsPath의 AGENTS.md 전체를 읽고 그 규칙을 따른다.
+2. AGENTS.md가 정한 순서(INDEX -> CORE -> 요청에 직접 관련된 모듈)로 source 폴더의 파일을 읽는다. 전체 폴더를 한꺼번에 읽지 않는다.
+3. AGENTS.md 0.2의 Windows 동기화 명령은 이 환경에서 실행하지 않는다. 2번의 결과가 그 역할을 한다.
+4. 현재 정책은 source 폴더의 파일에서만 확인한다. 이전 대화·메모리·과거 버전을 현재 정책으로 쓰지 않는다.
+5. 완료 보고에 적용한 L2 Set Version(version)과 읽은 문서를 적는다.
+
+## 4. 이 환경의 경계
+
+- 일반 개발·기획 작업(TEAM/NORMAL)만 수행한다. 마스터 지침 자체의 개정은 관리자의 Git 작업 환경에서 한다. 개정이 필요해 보이면 마스터 개정 후보로 보고한다.
+- source 폴더의 파일을 고치지 않는다.
+- 연결된 작업 폴더가 없으면 산출물은 이 환경의 파일 전달 방식으로 제공한다. AGENTS.md의 저장 폴더 규칙은 작업 폴더가 연결된 경우에 적용한다.
+'@
+$SkillSyncScript = @'
+#!/usr/bin/env python3
+# Prepares the current Rohan3 master guideline set for this session.
+# Order: latest formal Release (verified) -> git tag -> the set bundled with this skill.
+# Prints one JSON line at the end. Standard library only.
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.error
+import urllib.request
+import zipfile
+
+REPO = "__ROHAN3_REPOSITORY__"
+UA = "rohan3-master-skill/1"
+TIMEOUT = 30
+HERE = os.path.dirname(os.path.abspath(__file__))
+BUNDLE_DIR = os.path.join(os.path.dirname(HERE), "baseline")
+WORK = os.path.join(tempfile.gettempdir(), "rohan3-master")
+ROOT_NAMES = [
+    "AGENTS.md",
+    "CLAUDE.md",
+    "GEMINI.md",
+    "로한3_프로젝트_마스터_지침.md",
+    "기획서 비주얼 작업 지침.md",
+]
+ENTRY_NAME = ROOT_NAMES[3]
+ALLOWED = re.compile(
+    r"^RH3_MASTER/(RH3-MG-[A-Za-z0-9_-]+\.md|modules/RH3-MG-[A-Za-z0-9_-]+\.md|"
+    r"support/(data|abuse|metrics|release|qa)/RH3-MG-[A-Za-z0-9_-]+\.md)$"
+)
+MAX_FILE = 10 * 1024 * 1024
+MAX_TOTAL = 50 * 1024 * 1024
+MAX_ZIP = 64 * 1024 * 1024
+MARKER = ".rohan3-ready"
+
+
+class Skip(Exception):
+    pass
+
+
+def version_key(text):
+    return tuple(int(part) for part in text.split("."))
+
+
+def sha256_file(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for block in iter(lambda: handle.read(65536), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def run(args, timeout):
+    return subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout)
+
+
+def allowed_path(path):
+    return path in ROOT_NAMES or bool(ALLOWED.match(path))
+
+
+def inside(path, parent):
+    path = os.path.realpath(path)
+    parent = os.path.realpath(parent)
+    return path == parent or path.startswith(parent + os.sep)
+
+
+def reset_dir(path):
+    if not inside(path, WORK) or os.path.realpath(path) == os.path.realpath(WORK):
+        raise Skip("unexpected work path")
+    if os.path.isdir(path):
+        shutil.rmtree(path)
+    os.makedirs(path)
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def latest_tag():
+    url = "https://github.com/%s/releases/latest" % REPO
+    pattern = re.compile(r"^https://github\.com/%s/releases/tag/(v\d+\.\d+)$" % re.escape(REPO), re.I)
+    reasons = []
+    try:
+        opener = urllib.request.build_opener(NoRedirect)
+        request = urllib.request.Request(url, method="HEAD", headers={"User-Agent": UA})
+        try:
+            response = opener.open(request, timeout=TIMEOUT)
+            location = response.headers.get("Location", "")
+            response.close()
+        except urllib.error.HTTPError as error:
+            location = error.headers.get("Location", "") if error.headers else ""
+            if not location:
+                raise Skip("HTTP %s" % error.code)
+        match = pattern.match(location.strip())
+        if match:
+            return match.group(1)
+        reasons.append("no release redirect")
+    except Exception as error:
+        reasons.append("https: %s" % error)
+    try:
+        done = run(["curl", "-sS", "-I", "--max-time", str(TIMEOUT), "-A", UA, url], TIMEOUT + 10)
+        for line in done.stdout.decode("utf-8", "replace").splitlines():
+            if line.lower().startswith("location:"):
+                match = pattern.match(line.split(":", 1)[1].strip())
+                if match:
+                    return match.group(1)
+        reasons.append("curl: no release redirect")
+    except Exception as error:
+        reasons.append("curl: %s" % error)
+    try:
+        done = run(["git", "ls-remote", "--tags", "--refs", "https://github.com/%s.git" % REPO, "v*"], 60)
+        if done.returncode != 0:
+            raise Skip(done.stderr.decode("utf-8", "replace").strip()[:200])
+        tags = re.findall(r"refs/tags/(v\d+\.\d+)\s*$", done.stdout.decode("utf-8", "replace"), re.M)
+        if tags:
+            return max(tags, key=lambda tag: version_key(tag[1:]))
+        reasons.append("git: no version tag")
+    except Exception as error:
+        reasons.append("git: %s" % error)
+    raise Skip("; ".join(reasons))
+
+
+def download(url, dest, limit):
+    try:
+        request = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(request, timeout=TIMEOUT) as response, open(dest, "wb") as out:
+            total = 0
+            while True:
+                block = response.read(65536)
+                if not block:
+                    break
+                total += len(block)
+                if total > limit:
+                    raise Skip("download too large")
+                out.write(block)
+        return
+    except Exception as first:
+        if os.path.exists(dest):
+            os.remove(dest)
+        try:
+            done = run(["curl", "-fsSL", "--max-time", "120", "--max-filesize", str(limit), "-A", UA, "-o", dest, url], 140)
+            if done.returncode == 0 and os.path.exists(dest) and os.path.getsize(dest) <= limit:
+                return
+            detail = done.stderr.decode("utf-8", "replace").strip()[:200]
+        except Exception as second:
+            detail = str(second)
+        if os.path.exists(dest):
+            os.remove(dest)
+        raise Skip("https: %s / curl: %s" % (first, detail))
+
+
+def read_manifest(path):
+    with open(path, "r", encoding="utf-8-sig") as handle:
+        manifest = json.load(handle)
+    if manifest.get("schema") != 1 or not re.match(r"^\d+\.\d+$", str(manifest.get("version", ""))):
+        raise Skip("manifest format")
+    if not re.match(r"^[a-fA-F0-9]{64}$", str(manifest.get("digest", ""))):
+        raise Skip("manifest digest format")
+    rows = manifest.get("files")
+    if not isinstance(rows, list) or not rows or len(rows) > 500:
+        raise Skip("manifest file list")
+    seen = set()
+    for row in rows:
+        path_name = row.get("path", "")
+        if not allowed_path(path_name) or path_name in seen:
+            raise Skip("manifest path not allowed: %s" % path_name)
+        if not re.match(r"^[a-fA-F0-9]{64}$", str(row.get("sha256", ""))):
+            raise Skip("manifest hash format: %s" % path_name)
+        if not 0 < int(row.get("bytes", 0)) <= MAX_FILE:
+            raise Skip("manifest size: %s" % path_name)
+        seen.add(path_name)
+    return manifest
+
+
+def set_digest(rows):
+    text = "\n".join("%s\t%s" % (row["path"], row["sha256"].lower()) for row in rows)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def verify_tree(dest, manifest):
+    for row in manifest["files"]:
+        target = os.path.join(dest, *row["path"].split("/"))
+        if not os.path.isfile(target):
+            raise Skip("missing file: %s" % row["path"])
+        if os.path.getsize(target) != int(row["bytes"]) or sha256_file(target) != row["sha256"].lower():
+            raise Skip("file hash mismatch: %s" % row["path"])
+    if set_digest(manifest["files"]) != manifest["digest"].lower():
+        raise Skip("set digest mismatch")
+
+
+def extract_verified(zip_path, manifest, dest):
+    if os.path.getsize(zip_path) > MAX_ZIP:
+        raise Skip("archive too large")
+    expected = str(manifest.get("archiveSHA256", "")).lower()
+    if expected and sha256_file(zip_path) != expected:
+        raise Skip("archive hash mismatch")
+    declared = dict((row["path"], row) for row in manifest["files"])
+    reset_dir(dest)
+    with zipfile.ZipFile(zip_path) as archive:
+        names = [info.filename for info in archive.infolist()]
+        if sorted(names) != sorted(declared):
+            raise Skip("archive file list mismatch")
+        total = 0
+        for info in archive.infolist():
+            if info.file_size != int(declared[info.filename]["bytes"]):
+                raise Skip("archive size mismatch: %s" % info.filename)
+            total += info.file_size
+            if total > MAX_TOTAL:
+                raise Skip("archive total too large")
+            target = os.path.join(dest, *info.filename.split("/"))
+            if not inside(target, dest):
+                raise Skip("archive path escape")
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            with archive.open(info) as source, open(target, "wb") as out:
+                shutil.copyfileobj(source, out)
+    verify_tree(dest, manifest)
+
+
+def from_release(tag, dest, scratch):
+    base = "https://github.com/%s/releases/download/%s/" % (REPO, tag)
+    manifest_path = os.path.join(scratch, "release.json")
+    download(base + "release.json", manifest_path, 1024 * 1024)
+    manifest = read_manifest(manifest_path)
+    if manifest["version"] != tag[1:]:
+        raise Skip("release tag and version differ")
+    zip_path = os.path.join(scratch, "rohan3-master.zip")
+    download(base + "rohan3-master.zip", zip_path, MAX_ZIP)
+    extract_verified(zip_path, manifest, dest)
+    return manifest
+
+
+def from_git(tag, dest, scratch):
+    clone = os.path.join(scratch, "clone")
+    done = run(["git", "-c", "core.autocrlf=false", "clone", "--quiet", "--depth", "1", "--branch", tag,
+                "https://github.com/%s.git" % REPO, clone], 180)
+    if done.returncode != 0:
+        raise Skip("git clone: %s" % done.stderr.decode("utf-8", "replace").strip()[:200])
+    paths = []
+    for name in ROOT_NAMES:
+        if not os.path.isfile(os.path.join(clone, name)):
+            raise Skip("git checkout misses %s" % name)
+        paths.append(name)
+    master = os.path.join(clone, "RH3_MASTER")
+    for folder, _dirs, files in os.walk(master):
+        for name in files:
+            relative = os.path.relpath(os.path.join(folder, name), clone).replace(os.sep, "/")
+            if ALLOWED.match(relative):
+                paths.append(relative)
+    with open(os.path.join(clone, ENTRY_NAME), "r", encoding="utf-8-sig") as handle:
+        found = re.search(r'(?m)^version:\s*"?(\d+\.\d+)"?\s*$', handle.read())
+    if not found or found.group(1) != tag[1:]:
+        raise Skip("git tag and version differ")
+    reset_dir(dest)
+    rows = []
+    for relative in sorted(paths):
+        source = os.path.join(clone, *relative.split("/"))
+        target = os.path.join(dest, *relative.split("/"))
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        shutil.copyfile(source, target)
+        rows.append({"path": relative, "sha256": sha256_file(target), "bytes": os.path.getsize(target)})
+    if not any(row["path"].startswith("RH3_MASTER/modules/") for row in rows):
+        raise Skip("git checkout has no modules")
+    return {"version": tag[1:], "digest": set_digest(rows), "files": rows}
+
+
+def bundled_manifest():
+    return read_manifest(os.path.join(BUNDLE_DIR, "baseline.json"))
+
+
+def from_bundle(manifest, dest):
+    extract_verified(os.path.join(BUNDLE_DIR, "baseline.zip"), manifest, dest)
+    return manifest
+
+
+def ready(dest, manifest=None):
+    marker = os.path.join(dest, MARKER)
+    if not os.path.isfile(marker) or not os.path.isfile(os.path.join(dest, "AGENTS.md")):
+        return None
+    with open(marker, "r", encoding="utf-8") as handle:
+        digest = handle.read().strip()
+    if manifest is not None and digest != manifest["digest"].lower():
+        return None
+    return digest
+
+
+def mark(dest, manifest):
+    with open(os.path.join(dest, MARKER), "w", encoding="utf-8") as handle:
+        handle.write(manifest["digest"].lower())
+
+
+def result(status, verified, version, dest, method, message):
+    return {
+        "status": status,
+        "latestVerified": verified,
+        "version": version,
+        "source": dest,
+        "agentsPath": os.path.join(dest, "AGENTS.md") if dest else "",
+        "method": method,
+        "message": message,
+    }
+
+
+def prepare():
+    os.makedirs(WORK, exist_ok=True)
+    scratch = tempfile.mkdtemp(prefix="_get-", dir=WORK)
+    notes = []
+    try:
+        try:
+            bundled = bundled_manifest()
+        except Exception as error:
+            bundled = None
+            notes.append("bundled set unreadable: %s" % error)
+        tag = None
+        try:
+            tag = latest_tag()
+        except Exception as error:
+            notes.append("latest release check failed: %s" % error)
+        if tag:
+            version = tag[1:]
+            dest = os.path.join(WORK, "v" + version)
+            if ready(dest):
+                return result("current", True, version, dest, "cached", "")
+            if bundled and bundled["version"] == version:
+                try:
+                    from_bundle(bundled, dest)
+                    mark(dest, bundled)
+                    return result("current", True, version, dest, "bundled", "")
+                except Exception as error:
+                    notes.append("bundled set failed: %s" % error)
+            try:
+                manifest = from_release(tag, dest, scratch)
+                mark(dest, manifest)
+                return result("updated", True, version, dest, "release", "")
+            except Exception as error:
+                notes.append("release download failed: %s" % error)
+            try:
+                manifest = from_git(tag, dest, scratch)
+                mark(dest, manifest)
+                return result("updated", True, version, dest, "git", "")
+            except Exception as error:
+                notes.append("git download failed: %s" % error)
+        if bundled:
+            dest = os.path.join(WORK, "bundled-v" + bundled["version"])
+            if not ready(dest, bundled):
+                from_bundle(bundled, dest)
+                mark(dest, bundled)
+            return result("offline", False, bundled["version"], dest, "bundled",
+                          "latest release not confirmed; using the set bundled with this skill. " + " | ".join(notes))
+        return result("error", False, "", "", "none", " | ".join(notes))
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
+
+
+def main():
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+    try:
+        outcome = prepare()
+    except Exception as error:
+        outcome = result("error", False, "", "", "none", str(error))
+    print(json.dumps(outcome, ensure_ascii=False))
+    return 0 if outcome["status"] != "error" else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+'@
+function Zip-Deterministic([object[]]$Entries) {
+    Add-Type -AssemblyName System.IO.Compression
+    $stamp=New-Object DateTimeOffset -ArgumentList 2020,1,1,0,0,0,([TimeSpan]::Zero)
+    $ms=New-Object IO.MemoryStream
+    $zip=New-Object IO.Compression.ZipArchive -ArgumentList $ms,([IO.Compression.ZipArchiveMode]::Create),$true
+    try {
+        foreach ($e in $Entries) {
+            $entry=$zip.CreateEntry($e.Name,[IO.Compression.CompressionLevel]::Optimal)
+            $entry.LastWriteTime=$stamp
+            $stream=$entry.Open()
+            try { $stream.Write($e.Bytes,0,$e.Bytes.Length) } finally { $stream.Dispose() }
+        }
+    } finally { $zip.Dispose() }
+    ,$ms.ToArray()
+}
+function Skill-Package([object]$B,[object]$L) {
+    $repo=$DefaultRepository
+    $cfgPath=Join-Path $L.Base 'github.json'
+    if (Test-Path -LiteralPath $cfgPath) { $repo=Repo-Name ((Read-Text $cfgPath | ConvertFrom-Json).repository) }
+    $inner=@($B.Files | ForEach-Object { [pscustomobject]@{Name=$_.path; Bytes=[IO.File]::ReadAllBytes((Join-Path $B.Source $_.path))} })
+    [byte[]]$baseline=Zip-Deterministic $inner
+    $manifest=[ordered]@{schema=1; version=$B.Version; digest=$B.Digest; archive='baseline.zip'; archiveSHA256=(Hash-Bytes $baseline); files=$B.Files}
+    $manifestText=($manifest | ConvertTo-Json -Depth 8).Replace("`r`n","`n")+"`n"
+    $doc=$SkillDocument.Replace("`r`n","`n")+"`n"
+    $sync=$SkillSyncScript.Replace("`r`n","`n").Replace('__ROHAN3_REPOSITORY__',$repo)+"`n"
+    $prefix=$ClaudeSkillName+'/'
+    $entries=@(
+        [pscustomobject]@{Name=$prefix+'SKILL.md'; Bytes=$Utf8.GetBytes($doc)},
+        [pscustomobject]@{Name=$prefix+'scripts/sync.py'; Bytes=$Utf8.GetBytes($sync)},
+        [pscustomobject]@{Name=$prefix+'baseline/baseline.json'; Bytes=$Utf8.GetBytes($manifestText)},
+        [pscustomobject]@{Name=$prefix+'baseline/baseline.zip'; Bytes=$baseline}
+    )
+    [byte[]]$zipBytes=Zip-Deterministic $entries
+    $path=Join-Path $L.Base ('claude-skill/'+$ClaudeSkillName+'.zip')
+    $Writes.Clear(); $BackupRows.Clear()
+    Plan-Write $path $zipBytes $B.Source
+    $changed=$Writes.Count
+    Commit-Writes $B $L
+    [pscustomobject]@{Path=(Full-Path $path); Changed=$changed; Version=$B.Version; Repository=$repo}
+}
+function Skill-Offer([object]$S) {
+    Write-Host ''
+    Write-Host "[Claude 채팅 / Cowork 스킬] $($S.Path)"
+    Write-Host "기준 L2 Set $($S.Version) 포함. 이후 최신 기준은 스킬이 $($S.Repository) 에서 직접 확인하므로 다시 올리지 않아도 됩니다."
+    Write-Host ''
+    Write-Host '조직(Team / Enterprise) 계정'
+    Write-Host '  소유자가 조직 설정의 Plugins & skills(또는 Skills)에 이 zip을 한 번 올리면 모든 구성원에게 적용됩니다. 구성원은 올리지 않습니다.'
+    Write-Host '개인 계정'
+    Write-Host '  1. 열린 Claude 화면에서 로그인한 뒤 Customize(사용자 지정) > Skills(스킬)로 갑니다.'
+    Write-Host '  2. + 를 누르고 Create skill > Upload a skill(스킬 업로드)을 고릅니다.'
+    Write-Host '  3. 열린 폴더에서 선택되어 있는 rohan3-master.zip 을 끌어다 놓습니다. 한 번만 하면 됩니다.'
+    Write-Host ''
+    Write-Host '계정 설정에서 코드 실행 및 파일 생성(Code execution and file creation)이 켜져 있어야 스킬이 동작합니다.'
+    if ($env:RH3_SETUP_NO_UI -eq '1' -or -not [Environment]::UserInteractive) { return }
+    try { Start-Process -FilePath 'explorer.exe' -ArgumentList ('/select,"'+$S.Path+'"') } catch { }
+    try { Start-Process -FilePath $ClaudeSkillsUrl } catch { }
+}function Team-Package([object]$B,[object]$L) {
     Add-Type -AssemblyName System.IO.Compression
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $dir=Check-Target (Join-Path $L.Base ('publish/team-v'+$B.Version+'-'+[Guid]::NewGuid().ToString('N'))) $B.Source
@@ -2509,15 +2990,30 @@ function Team-Package([object]$B,[object]$L) {
         '인터넷에 연결되어 있으면 GitHub 로그인 없이 최신 기준을 자동으로 확인합니다.',
         '확인이 안 되면 함께 받은 이 파일로 연결할지 물어봅니다. 그때는 최신 확인이 꺼집니다.',
         '',
+        'Claude 채팅 / Cowork에서도 쓰려면',
+        '- 조직(Team / Enterprise) 계정: 할 일이 없습니다. 소유자가 스킬을 한 번 배포합니다.',
+        '- 개인 계정: Claude_채팅_Cowork_연결.cmd 를 실행하고 화면 안내대로 한 번 올립니다.',
+        '',
         ('기준 L2 Set '+$B.Version+' / 파일 '+$B.Files.Count+'개'),
         ('배포 검증값 '+$B.Digest)
     )
     [IO.File]::WriteAllText($note,($lines -join "`r`n"),(New-Object Text.UTF8Encoding($true)))
+    $launcher=Join-Path $dir 'Claude_채팅_Cowork_연결.cmd'
+    $launcherLines=@(
+        '@chcp 949 >nul',
+        '@echo off',
+        'rem 개인 계정용. Claude 채팅 / Cowork 스킬 zip을 만들고 올릴 화면을 연다.',
+        'call "%~dp0로한3_마스터지침_설정.cmd" /claudeskill',
+        'echo.',
+        'pause'
+    )
+    [IO.File]::WriteAllText($launcher,(($launcherLines -join "`r`n")+"`r`n"),[Text.Encoding]::GetEncoding(949))
     $zipPath=Join-Path $dir 'RH3_MASTER_배포.zip'
     $zip=[IO.Compression.ZipFile]::Open($zipPath,'Create')
     try {
         foreach ($row in $B.Files) { [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,(Join-Path $B.Source $row.path),$row.path,[IO.Compression.CompressionLevel]::Optimal) }
         [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,$env:RH3_SETUP_SELF,'로한3_마스터지침_설정.cmd',[IO.Compression.CompressionLevel]::Optimal)
+        [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,$launcher,'Claude_채팅_Cowork_연결.cmd',[IO.Compression.CompressionLevel]::Optimal)
         [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,$note,'먼저 읽어보세요.txt',[IO.Compression.CompressionLevel]::Optimal)
     } finally { $zip.Dispose() }
     if ((Bundle $B.Source).Digest -ne $B.Digest) { throw '묶음을 만드는 동안 원본이 변경됐습니다. 보내지 말고 다시 만드세요.' }
@@ -2527,9 +3023,9 @@ function Team-Package([object]$B,[object]$L) {
     foreach ($name in @('로한3_마스터지침_작성규범.md','CONTRIBUTING.md')) {
         if ($entries -contains $name) { throw "관리자 전용 파일이 팀 배포에 들어갔습니다: $name" }
     }
-    if ($entries.Count -ne ($B.Files.Count + 2)) { throw '팀 배포 파일 수가 예상과 다릅니다.' }
+    if ($entries.Count -ne ($B.Files.Count + 3)) { throw '팀 배포 파일 수가 예상과 다릅니다.' }
     Write-Host "[팀 배포 압축 생성] $zipPath"
-    Write-Host "[내용] 기준 파일 $($B.Files.Count)개 + 설정 CMD + 안내문 = $($entries.Count)개"
+    Write-Host "[내용] 기준 파일 $($B.Files.Count)개 + 설정 CMD + Claude 연결 CMD + 안내문 = $($entries.Count)개"
     Write-Host "[기준] L2 Set $($B.Version) / $($B.Digest)"
     Write-Host '관리자 전용 문서는 들어가지 않았습니다. 이 파일을 팀원에게 그대로 보내세요.'
     $dir
@@ -3160,6 +3656,7 @@ function Main {
         Write-Host '[3] Cowork / ChatGPT / Gemini 연결 안내 만들기'
         Write-Host '[4] 웹 업로드용 주제 자료 만들기'
         Write-Host '[5] 이미지·문서 제작 도구 추가 설정'
+        Write-Host '[C] Claude 채팅 / Cowork 스킬 zip 만들기'
         Write-Host '[6] GitHub 저장소 주소 변경'
         Write-Host '[7] 이 폴더의 기준으로 연결 (오프라인)'
         Write-Host '[8] 관리자: GitHub 게시용 배포 파일 만들기'
@@ -3169,14 +3666,14 @@ function Main {
         Write-Host '[V] 관리자: 릴리스 준비 L2 Set Version 일괄 스탬프'
         Write-Host '[0] 종료'
         $choice=Read-Host '번호'
-        $menu=@{'1'='/master';'2'='/check';'3'='/guide';'4'='/pack';'5'='/tools';'6'='/github';'7'='/local';'8'='/release';'9'='/maintainer';'T'='/teampack';'M'='/manifest';'V'='/stamp';'0'='/cancel'}
+        $menu=@{'1'='/master';'2'='/check';'3'='/guide';'4'='/pack';'5'='/tools';'C'='/claudeskill';'6'='/github';'7'='/local';'8'='/release';'9'='/maintainer';'T'='/teampack';'M'='/manifest';'V'='/stamp';'0'='/cancel'}
         if (-not $menu.ContainsKey($choice)) { throw '메뉴 번호를 확인해 주세요.' }
         $mode=$menu[$choice]
     }
     if ($mode -eq '/cancel') { Write-Host '취소했습니다. 파일을 변경하지 않았습니다.'; return 0 }
     if ($mode -eq '/tools') { return 20 }
-    if ($mode -in @('/help','--help','/?')) { Write-Host '기본 실행: 최신 기준 확인 -> 자동 갱신 -> AI 연결 -> 자동 점검'; Write-Host '추가 기능: /menu /master /update /github /local /release /check /sourcecheck /maintainer /teampack /manifest /stamp /guide /pack /selftest /tools /toolcheck /imagetest /policy /skill /docs'; return 0 }
-    if ($mode -notin @('/master','/update','/github','/local','/release','/check','--check','/sourcecheck','/maintainer','/teampack','/manifest','/stamp','/guide','/pack','/selftest')) { throw "지원하지 않는 옵션: $mode" }
+    if ($mode -in @('/help','--help','/?')) { Write-Host '기본 실행: 최신 기준 확인 -> 자동 갱신 -> AI 연결 -> 자동 점검'; Write-Host '추가 기능: /menu /master /update /github /local /release /check /sourcecheck /maintainer /teampack /manifest /stamp /guide /pack /claudeskill /selftest /tools /toolcheck /imagetest /policy /skill /docs'; return 0 }
+    if ($mode -notin @('/master','/update','/github','/local','/release','/check','--check','/sourcecheck','/maintainer','/teampack','/manifest','/stamp','/guide','/pack','/claudeskill','/selftest')) { throw "지원하지 않는 옵션: $mode" }
     $source=Full-Path (Split-Path -Parent $env:RH3_SETUP_SELF)
     if ($mode -eq '/sourcecheck') { $b=Bundle $source; Write-Host "[배포 확인] L2 $($b.Version) / $($b.Files.Count)개 / $($b.Digest)"; return 0 }
     if ($mode -eq '/maintainer') { return (Maintainer-Check $source) }
@@ -3211,16 +3708,24 @@ function Main {
         Write-Host "`nCowork / 로컬 ChatGPT Work를 처음 사용하면 아래 기준 폴더를 프로젝트에 연결하세요."
         Write-Host $active.Source
         Write-Host '웹 ChatGPT / Gemini의 업로드 사본은 직접 교체해야 합니다.'
+        Write-Host 'Claude 채팅 / Cowork: 조직 계정은 소유자가 스킬을 배포합니다. 개인 계정은 Claude_채팅_Cowork_연결.cmd 또는 /claudeskill 옵션으로 스킬 zip을 만들어 한 번 올립니다.'
         Write-Host "앱별 안내: $(Join-Path $layout.Base ('handoff/'+$active.Digest.Substring(0,16)+'/설정_안내.md'))"
         Write-Host '새 AI 세션에서 작업을 시작하세요. 이 창은 닫아도 됩니다.'
         return 0
     }
     $selectedSource=$source
     $statePath=Join-Path $layout.Base 'current.json'
-    if ($mode -in @('/check','--check','/guide','/pack') -and (Test-Path -LiteralPath $statePath)) {
+    if ($mode -in @('/check','--check','/guide','/pack','/claudeskill') -and (Test-Path -LiteralPath $statePath)) {
         $saved=Read-Text $statePath | ConvertFrom-Json
         $cloudCurrent=Full-Path (Join-Path $layout.Base 'library/current')
         if ($saved.Source -ieq $cloudCurrent) { $selectedSource=$cloudCurrent }
+    }
+    if ($mode -eq '/claudeskill') {
+        try { $b=Bundle $selectedSource } catch { throw "스킬에 넣을 기준 파일을 찾지 못했습니다. 설정 파일을 옵션 없이 한 번 실행한 뒤 다시 실행하세요. ($($_.Exception.Message))" }
+        $lease=Enter-SyncLock $layout $source
+        try { $skill=Skill-Package $b $layout } finally { $lease.Dispose() }
+        Skill-Offer $skill
+        return 0
     }
     $b=Bundle $selectedSource
     if ($mode -in @('/check','--check')) { if (Check $b $layout) { return 0 }; return 2 }
