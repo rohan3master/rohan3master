@@ -56,6 +56,30 @@ jobs:
           Write-Host "No backup or working files tracked. Checked $($tracked.Count) files."
           exit 0
 
+      - name: Team document templates match the visual guide
+        shell: pwsh
+        run: |
+          # Teammates' AIs verify downloaded templates against the SHA-256 table in visual guide 16.3.
+          $guide = Get-Content -LiteralPath '기획서 비주얼 작업 지침.md' -Raw -Encoding UTF8
+          $rows = [regex]::Matches($guide, '(?m)^\| [^|]+ \| `(templates/[A-Za-z0-9._-]+)` \| `([0-9a-f]{64})` \|')
+          if ($rows.Count -lt 1) { throw 'No template rows found in visual guide 16.3' }
+          $listed = @()
+          foreach ($row in $rows) {
+            $path = $row.Groups[1].Value
+            $want = $row.Groups[2].Value
+            $listed += $path
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Template listed in 16.3 is missing: $path" }
+            $have = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($have -ne $want) { throw "SHA-256 of $path is $have, visual guide 16.3 says $want" }
+            Write-Host "ok $path $have"
+          }
+          $tracked = @(& git -c core.quotepath=false ls-files -- templates)
+          if ($LASTEXITCODE -ne 0) { throw 'Could not list tracked templates' }
+          $extra = @($tracked | Where-Object { $_ -notin $listed })
+          if ($extra.Count) { $extra | ForEach-Object { Write-Host "not listed in 16.3: $_" }; throw 'A tracked template is not listed in visual guide 16.3' }
+          Write-Host "Templates match visual guide 16.3. Checked $($rows.Count) files."
+          exit 0
+
       - name: Whitespace check on the change
         shell: pwsh
         env:
