@@ -3,7 +3,7 @@
 | 항목 | 값 |
 |---|---|
 | 문서 코드 | RH3-MG-220 |
-| L2 Set Version | 1.80 |
+| L2 Set Version | 1.81 |
 | 주제 | 강화 |
 | Legacy Source Sections | 5.30 |
 | 상태 | 현행 기준 / 개별 정책의 미정·보류·미개발 상태는 본문 유지 |
