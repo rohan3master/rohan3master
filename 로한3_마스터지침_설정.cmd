@@ -2224,7 +2224,7 @@ AI 실행 프로그램이 없다면 해당 공식 앱/CLI 설치와 개인 계정 로그인이 필요하다. �
 ## Claude 채팅 / Cowork
 
 Claude 채팅과 Cowork는 이 PC의 지침 파일을 읽지 않고 claude.ai 계정의 스킬을 사용한다. 설정 CMD를 /claudeskill 옵션으로 실행하면 rohan3-master.zip 스킬을 만든다.
-조직(Team / Enterprise) 계정은 소유자가 조직 설정에 이 zip을 한 번 올리면 모든 구성원에게 적용된다. 개인 계정은 Customize > Skills에서 각자 한 번 올린다.
+조직(Team / Enterprise) 계정은 소유자가 조직 설정의 플러그인 및 Skills에 이 zip을 한 번 올린다. 올리면 모든 구성원에게 기본 설치되므로, 여러 팀이 함께 쓰는 조직은 설치 방식을 설치 가능으로 바꾸고 스킬 화면의 링크를 대상 팀원에게만 전달한다. 구성원은 그 링크나 사용자 지정 > Skills > 탐색에서 한 번 추가한다. 개인 계정은 사용자 지정 > Skills의 추가 > Skill 업로드로 각자 한 번 올린다.
 스킬은 요청마다 저장소의 최신 정식 Release를 직접 확인하므로 기준이 바뀌어도 다시 올리지 않는다. 계정 설정에서 코드 실행 및 파일 생성이 켜져 있어야 한다.
 스킬 없이 Cowork 프로젝트에 직접 연결하려면 프로젝트의 컨텍스트에서 위 로컬 기준 폴더를 추가하고, 프로젝트 지침에 이 폴더의 프로젝트_지침.txt 내용을 넣는다.
 과업의 작업 폴더가 다르면 기준 폴더와 작업 폴더를 모두 연결한다. 정책 파일 경로만 적어서는 파일 접근이 생기지 않는다.
@@ -2984,10 +2984,12 @@ function Skill-Package([object]$B,[object]$L) {
     Write-Host "기준 L2 Set $($S.Version) 포함. 이후 최신 기준은 스킬이 $($S.Repository) 에서 직접 확인하므로 다시 올리지 않아도 됩니다."
     Write-Host ''
     Write-Host '조직(Team / Enterprise) 계정'
-    Write-Host '  소유자가 조직 설정의 Plugins & skills(또는 Skills)에 이 zip을 한 번 올리면 모든 구성원에게 적용됩니다. 구성원은 올리지 않습니다.'
+    Write-Host '  소유자: 조직 설정 > 플러그인 및 Skills > 추가에서 이 zip을 한 번 올립니다. 올리면 모든 구성원에게 기본 설치됩니다.'
+    Write-Host '          여러 팀이 함께 쓰는 조직이면 스킬의 설치 방식을 설치 가능으로 바꾸고, 스킬 화면의 링크를 대상 팀원에게만 보냅니다.'
+    Write-Host '  구성원: 올리지 않습니다. 받은 링크를 열어 추가를 누르거나, 사용자 지정 > Skills > 탐색에서 rohan3-master를 찾아 추가합니다.'
     Write-Host '개인 계정'
-    Write-Host '  1. 열린 Claude 화면에서 로그인한 뒤 Customize(사용자 지정) > Skills(스킬)로 갑니다.'
-    Write-Host '  2. + 를 누르고 Create skill > Upload a skill(스킬 업로드)을 고릅니다.'
+    Write-Host '  1. 열린 Claude 화면에서 로그인한 뒤 사용자 지정(Customize) > Skills로 갑니다.'
+    Write-Host '  2. 오른쪽 위 추가를 누르고 Skill 업로드를 고릅니다.'
     Write-Host '  3. 열린 폴더에서 선택되어 있는 rohan3-master.zip 을 끌어다 놓습니다. 한 번만 하면 됩니다.'
     Write-Host ''
     Write-Host '계정 설정에서 코드 실행 및 파일 생성(Code execution and file creation)이 켜져 있어야 스킬이 동작합니다.'
@@ -3014,7 +3016,7 @@ function Skill-Package([object]$B,[object]$L) {
         '확인이 안 되면 함께 받은 이 파일로 연결할지 물어봅니다. 그때는 최신 확인이 꺼집니다.',
         '',
         'Claude 채팅 / Cowork에서도 쓰려면',
-        '- 조직(Team / Enterprise) 계정: 할 일이 없습니다. 소유자가 스킬을 한 번 배포합니다.',
+        '- 조직(Team / Enterprise) 계정: 관리자에게 받은 링크를 열어 추가를 한 번 누릅니다. 링크가 없으면 사용자 지정 > Skills > 탐색에서 rohan3-master를 찾아 추가합니다.',
         '- 개인 계정: Claude_채팅_Cowork_연결.cmd 를 실행하고 화면 안내대로 한 번 올립니다.',
         '',
         ('기준 L2 Set '+$B.Version+' / 파일 '+$B.Files.Count+'개'),
@@ -3731,7 +3733,7 @@ function Main {
         Write-Host "`nCowork / 로컬 ChatGPT Work를 처음 사용하면 아래 기준 폴더를 프로젝트에 연결하세요."
         Write-Host $active.Source
         Write-Host '웹 ChatGPT / Gemini의 업로드 사본은 직접 교체해야 합니다.'
-        Write-Host 'Claude 채팅 / Cowork: 조직 계정은 소유자가 스킬을 배포합니다. 개인 계정은 Claude_채팅_Cowork_연결.cmd 또는 /claudeskill 옵션으로 스킬 zip을 만들어 한 번 올립니다.'
+        Write-Host 'Claude 채팅 / Cowork: 조직 계정은 관리자에게 받은 링크나 사용자 지정 > Skills > 탐색에서 rohan3-master를 한 번 추가합니다. 개인 계정은 Claude_채팅_Cowork_연결.cmd 또는 /claudeskill 옵션으로 스킬 zip을 만들어 한 번 올립니다.'
         Write-Host "앱별 안내: $(Join-Path $layout.Base ('handoff/'+$active.Digest.Substring(0,16)+'/설정_안내.md'))"
         Write-Host '새 AI 세션에서 작업을 시작하세요. 이 창은 닫아도 됩니다.'
         return 0
