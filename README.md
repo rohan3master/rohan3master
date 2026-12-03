@@ -25,7 +25,8 @@ ZIP을 풀어 그 안의 파일을 고쳐도 GitHub 원본에는 반영되지 �
 2. [현재 배포 페이지](https://github.com/rohan3master/rohan3master/releases/latest)에서 **rohan3-master-setup.cmd**를 내려받아 일반 폴더에 저장한다. 프로젝트의 로한3_마스터지침_설정.cmd와 같은 파일이다.
 3. 파일을 실행한다. **메뉴 선택 없이 최신 기준 확인 → 필요한 갱신 → AI 연결 → 점검**을 진행한다.
 4. 로그인 없는 공개 확인이 실패할 때만 GitHub CLI로 다시 확인한다. 이때는 GitHub CLI 설치와 개인 GitHub 계정 로그인이 필요하다.
-5. Cowork·로컬 Work는 표시되는 고정 기준 폴더를 프로젝트에 연결하고, 생성된 프로젝트_지침.txt를 프로젝트 지침에 저장한다.
+5. 로컬 Work는 표시되는 고정 기준 폴더를 프로젝트에 연결하고, 생성된 프로젝트_지침.txt를 프로젝트 지침에 저장한다.
+6. Claude 채팅·Cowork는 rohan3-master 스킬을 쓴다. 조직(Team·Enterprise) 계정은 소유자가 한 번 배포하므로 할 일이 없다. 개인 계정은 압축 파일의 Claude_채팅_Cowork_연결.cmd를 실행하거나 설정 CMD를 `/claudeskill` 옵션으로 실행해 만들어진 zip을 한 번 올린다.
 
 관리자에게 압축 파일을 직접 받았다면 푼 폴더에서 같은 CMD를 실행한다. 어느 위치에 풀어도 된다. 최신 확인이 실패하면 함께 받은 기준 파일로 연결할지 물어보고, 그때는 최신 여부 자동 확인이 꺼진다. 나중에 인터넷 연결이 되면 같은 파일을 다시 실행한다.
 
@@ -55,7 +56,7 @@ Claude나 Codex를 평소처럼 열고 자연어로 요청하면 된다. 예: "�
 | Claude Code | 사용자 CLAUDE.md에 공통 기준 연결 | 로컬 실행·기준 폴더 접근 가능 |
 | Codex / 로컬 Work | 사용자 AGENTS.md 또는 유효한 AGENTS.override.md에 연결 | 로컬 실행·기준 폴더 접근 가능 |
 | Gemini CLI | 사용자 GEMINI.md 또는 설정된 context 파일에 연결 | 로컬 실행·기준 폴더 접근 가능 |
-| Claude Cowork | 고정 기준 폴더 연결·생성된 프로젝트 지침 저장 | 연결된 Windows 호스트 명령 실행 가능 |
+| Claude 채팅 / Cowork | 계정에 rohan3-master 스킬 등록. 조직 계정은 소유자가 한 번 배포, 개인 계정은 각자 한 번 업로드 | 스킬이 요청마다 최신 정식 Release를 직접 확인. 계정의 코드 실행 및 파일 생성이 켜져 있어야 함 |
 | 웹 ChatGPT / Gemini Gem | 필요한 현재 파일·프로젝트 지침 업로드 | 업로드 문서만으로는 호스트 자동 갱신 불가 |
 
 웹에 올린 사본은 로컬 갱신으로 바뀌지 않는다. /pack으로 필요한 주제 파일을 준비하고 이전 업로드를 교체한다. 폴더 경로를 지침에 적는 것만으로 접근 권한이 생기지 않는다. 처음 설정하거나 연결 지침을 변경한 뒤에는 새 AI 세션에서 확인한다.
@@ -107,7 +108,9 @@ Pull Request는 다른 관리자가 검토하고 사람이 Merge한다. AI는 Me
 4. Publish master release가 Windows에서 /sourcecheck와 /release를 실행한다.
 5. 통과한 ZIP·release.json·설정 CMD를 정식 Release로 게시한다. 브랜치의 초안은 자동 배포하지 않는다.
 
-기준 파일까지 한 번에 전달하려면 압축 파일을 직접 보낸다. 손으로 묶지 말고 `/teampack`으로 만든다. 검증된 기준 파일과 설정 CMD, 안내문만 담기며 관리자 전용 문서는 빠진다.
+기준 파일까지 한 번에 전달하려면 압축 파일을 직접 보낸다. 손으로 묶지 말고 `/teampack`으로 만든다. 검증된 기준 파일과 설정 CMD, Claude 채팅·Cowork 연결 CMD, 안내문만 담기며 관리자 전용 문서는 빠진다.
+
+Claude 채팅·Cowork용 스킬은 `/claudeskill`로 만든다. 사용자 전용 폴더의 claude-skill/rohan3-master.zip에 생긴다. 조직 계정은 소유자가 조직 설정에 이 zip을 한 번 올리고, 개인 계정은 각자 한 번 올린다. 스킬이 요청마다 최신 정식 Release를 직접 확인하므로 기준이 바뀌어도 다시 올리지 않는다. 스킬 자체의 절차가 바뀐 경우에만 새 zip을 올린다.
 
 같은 버전의 첨부 파일을 다른 내용으로 교체하지 않는다. 배포 세트가 바뀌면 새 버전을 발행한다. 실행기 최소 버전은 release.json의 minimumSetupVersion으로 검사한다. 도우미만 별도 배포할 때는 setup-v7.2 같은 별도 태그를 사용하고 게임 기준의 Latest를 바꾸지 않는다. 이전 전체 마스터·백업·작업기록·인증 정보는 저장소에 넣지 않는다.
 
@@ -125,6 +128,7 @@ main Merge와 정식 Release 게시는 다른 상태다. 정식 Release가 게�
 | /check | 현재 설치 파일과 연결 기록 일치 검사 | 팀원 |
 | /guide | 앱별 연결 안내·프로젝트 지침 생성 | 팀원 |
 | /pack | 주제별 웹 업로드 자료 추출 | 팀원 |
+| /claudeskill | Claude 채팅·Cowork용 rohan3-master 스킬 zip 생성 | 공통 |
 | /tools | 이미지·문서 제작 도구 추가 설정 | 공통 |
 | /github | 배포 저장소 변경 | 공통 |
 | /local | 함께 받은 기준 파일에 명시적 오프라인 연결 | 팀원 |
