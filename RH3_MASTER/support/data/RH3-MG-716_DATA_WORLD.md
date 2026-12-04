@@ -3,7 +3,7 @@
 | 항목 | 값 |
 |---|---|
 | 문서 코드 | RH3-MG-716 |
-| L2 Set Version | 1.82 |
+| L2 Set Version | 1.83 |
 | 주제 | DATA_WORLD |
 | Legacy Source Sections | 10.24, 10.25, 10.26, 10.29, 10.43 |
 | 상태 | 현행 기준 / 개별 정책의 미정·보류·미개발 상태는 본문 유지 |
