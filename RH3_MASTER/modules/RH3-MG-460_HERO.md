@@ -3,7 +3,7 @@
 | 항목 | 값 |
 |---|---|
 | 문서 코드 | RH3-MG-460 |
-| L2 Set Version | 1.83 |
+| L2 Set Version | 1.84 |
 | 주제 | 영웅 서임 |
 | Legacy Source Sections | 5.41 |
 | 상태 | 미개발 / 콘셉트 유지 · 세부 규칙 미확정 |

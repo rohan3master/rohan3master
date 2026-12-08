@@ -3,7 +3,7 @@
 | 항목 | 값 |
 |---|---|
 | 문서 코드 | RH3-MG-723 |
-| L2 Set Version | 1.83 |
+| L2 Set Version | 1.84 |
 | 주제 | ABUSE_UPGRADE |
 | Legacy Source Sections |  |
 | 상태 | 현행 기준 / 개별 정책의 미정·보류·미개발 상태는 본문 유지 |
