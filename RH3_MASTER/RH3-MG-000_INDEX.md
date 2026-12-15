@@ -47,5 +47,6 @@
 | 기존 항목 | [SECTION_MAP](RH3-MG-002_SECTION_MAP.md) | 기존 항목 번호를 해석할 때 | 5.30, 10.44, 16장, 부록 AU | 해당 행→현재 위치. 보관 항목은 현행 정책으로 사용하지 않음 |  |
 | 작업 항목 | [TODO/to do list](RH3-MG-004_BACKLOG.md) | TODO·작업 항목·개발 범위를 물을 때 | TODO, to do list, todo list, 투두, 투두리스트, 작업 항목, 작업 리스트, 개발 항목, 백로그, BACKLOG, 우선순위, 진행 범위, 제목 목록 | 항목의 확정 규칙은 반영 위치가 가리키는 모듈에서 읽음 |  |
 | 치트 | [치트 명령어](RH3-MG-005_CHEAT.md) | 치트·게임 명령어·스탯 ID를 물을 때 | 치트, 치트키, 치트 명령어, 게임 치트, 게임치트, 게임 명령어, 게임명령어, 명령어, GM 명령어, 테스트 명령어, cheat, 스탯 ID, StatsBase, 허수아비, /monster, /item, /stat, /jump, /quest | 명령이 다루는 규칙은 관련 모듈 열이 가리키는 모듈에서 읽음 |  |
+| 테이블 | [데이터 테이블 작성 규칙](RH3-MG-006_TABLE.md) | 데이터 테이블·테이블 정의·엑셀 시트를 만들거나 컨버터 오류를 볼 때 | 데이터 테이블, 테이블 작성, 테이블 정의, 엑셀 테이블, 데이터 시트, 주석 시트, 컨버터, ResourceConverter, TableId, GroupId, 키 열, 데이터 타입, date, time, enum, 배열, InvalidValue, NotSupportedType, InvalidKeyType, BuildError | 테이블 값의 게임 규칙은 해당 모듈에서 읽음 |  |
 | 용어 | [GLOSSARY](RH3-MG-900_GLOSSARY.md) | 용어·공식 표기 확인 | Wis, 정신, 직업 변경, 아이템 등급, 조건부 PK 지역, 분쟁지역, 크론, 루비, Currency Type, 거래소, 리전, 존, 섹터, 구역, 채팅 채널, 경계 대상, 차단 대상, 즉시이동, 보상 받기 유형, AUTO, PvP 중, 적대 대상, 몬스터 등급, 악인, 스트링 키, 재화, 보상 그룹, 제작식, 대성공, 재련 | 세부 규칙은 연결된 모듈 |  |
 | 파일 상태 | [MANIFEST](RH3-MG-003_MANIFEST.md) | 의존·현재 Set·파일 실측 점검 | 문서 코드, 파일 상태, 크기 | 일반 요청 기본 로드에서 제외 |  |
