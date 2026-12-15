@@ -10,7 +10,7 @@
 | 종족 직업 제한 | 종족마다 선택할 수 없는 직업. 최대 1개이며 대상은 [미정] | [5.15.4](modules/RH3-MG-130_RACE.md#s-5-15-4) |
 | 아이템 등급 | 공식 표기: 일반(Common)·고급(Uncommon)·희귀(Rare)·고대(Ancient)·전설(Legendary)·신화(Mythic) 6단계 | [5.18.2](modules/RH3-MG-200_ITEM_LIFECYCLE.md#s-5-18-2) |
 | 코스튬 | 공식 표기: 코스튬 | [5.17](modules/RH3-MG-280_COSTUME.md#s-5-17) |
-| 도감 | 공식 표기: 도감. Codex는 이 게임 용어의 영문 표기다. | [5.19](modules/RH3-MG-290_CODEX.md#s-5-19) |
+| 도감 | 공식 표기: 도감. Collection은 이 게임 용어의 영문 표기다. | [5.19](modules/RH3-MG-290_CODEX.md#s-5-19) |
 | 즐겨찾기 | 공식 표기: 즐겨찾기 | [5.19.18](modules/RH3-MG-290_CODEX.md#s-5-19-18) |
 | 용병 | 공식 표기: 용병 | [5.29](modules/RH3-MG-300_MERCENARY.md#s-5-29) |
 | 강화 | 공식 표기: 강화 | [5.30](modules/RH3-MG-220_ENHANCEMENT.md#s-5-30) |
