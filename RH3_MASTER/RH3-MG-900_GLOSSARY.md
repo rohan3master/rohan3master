@@ -10,6 +10,8 @@
 | 종족 직업 제한 | 종족마다 선택할 수 없는 직업. 최대 1개이며 대상은 [미정] | [5.15.4](modules/RH3-MG-130_RACE.md#s-5-15-4) |
 | 아이템 등급 | 공식 표기: 일반(Common)·고급(Uncommon)·희귀(Rare)·고대(Ancient)·전설(Legendary)·신화(Mythic) 6단계 | [5.18.2](modules/RH3-MG-200_ITEM_LIFECYCLE.md#s-5-18-2) |
 | 코스튬 | 공식 표기: 코스튬 | [5.17](modules/RH3-MG-280_COSTUME.md#s-5-17) |
+| 미사용 | 코스튬·웨폰 아티팩트를 획득한 뒤 한 번도 착용하지 않은 상태. `봉인`·`밀봉`으로 적지 않는다. | [5.17.11](modules/RH3-MG-280_COSTUME.md#s-5-17-11), [웨폰 아티팩트](modules/RH3-MG-285_WEAPON_ARTIFACT.md#h-artifact-bind-state) |
+| 귀속 | 코스튬·웨폰 아티팩트를 착용해 그 캐릭터에 귀속된 상태. 이 두 품목에는 `캐릭터 귀속`으로 적지 않는다. | [5.17.11](modules/RH3-MG-280_COSTUME.md#s-5-17-11), [웨폰 아티팩트](modules/RH3-MG-285_WEAPON_ARTIFACT.md#h-artifact-bind-state) |
 | 도감 | 공식 표기: 도감. Collection은 이 게임 용어의 영문 표기다. | [5.19](modules/RH3-MG-290_CODEX.md#s-5-19) |
 | 즐겨찾기 | 공식 표기: 즐겨찾기 | [5.19.18](modules/RH3-MG-290_CODEX.md#s-5-19-18) |
 | 용병 | 공식 표기: 용병 | [5.29](modules/RH3-MG-300_MERCENARY.md#s-5-29) |
