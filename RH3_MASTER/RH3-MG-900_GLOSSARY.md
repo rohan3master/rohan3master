@@ -34,6 +34,7 @@
 | 루비 | 공식 표기: 루비. 영문 표기: ruby. 유료 캐시 재화이며 유료 루비와 무료 루비로 구분한다. | [5.12.1](modules/RH3-MG-600_BM.md#s-5-12-1) |
 | Currency Type | 공식 표기: Currency Type. 재화 종류를 지정하는 값이며 Cron, FreeRuby, PaidRuby, Ruby 4종이다. | [5.12.1](modules/RH3-MG-600_BM.md#s-5-12-1) |
 | 거래소 | 공식 표기: 거래소. 사용자 간 아이템 거래 시설이며 `경매장`으로 적지 않는다. | [5.18.7](modules/RH3-MG-200_ITEM_LIFECYCLE.md#s-5-18-7) |
+| 거래 가능 여부 | 거래소 등록 가능 여부와 같은 판정이며 Item 테이블의 `IsTradeMarket` 값으로 정한다. | [거래 가능 여부 판정](modules/RH3-MG-200_ITEM_LIFECYCLE.md#h-item-trade-flag) |
 | 길드 재화 | 공식 표기: 길드 재화. 길드 자금·길드 자원을 통합한 단일 길드 재화다. | [5.3.6](modules/RH3-MG-400_GUILD.md#s-5-3-6) |
 | 길드 포인트 | 공성 재화·수성 재화의 총칭. 길드 재화와 별도로 관리한다. | [5.23.10](modules/RH3-MG-420_SIEGE.md#s-5-23-10) |
 | 영웅 서임 | 공식 표기: 영웅 서임. 미개발이며 확정 기준으로 사용하지 않는다. | [5.41](modules/RH3-MG-460_HERO.md#s-5-41) |
