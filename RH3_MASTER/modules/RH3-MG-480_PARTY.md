@@ -146,7 +146,37 @@
 | 분배 결과 공개 | 아이템을 받은 파티원과 아이템을 파티원 전원에게 표시한다 |
 | 파티장 교체 | 획득 설정을 유지한다. 새 파티장이 바꿀 수 있다 |
 | 새 파티 | 기본값으로 시작한다. 해산 뒤 새로 구성한 파티도 같다 |
-| 적용 범위 | 필드에서 파티가 처치한 몬스터의 드랍 아이템·재화·경험치에 적용한다. 파티원마다 따로 지급하는 파티 던전 보상에는 적용하지 않는다(5.40) |
+| 적용 범위 | 필드에서 파티가 처치한 몬스터의 드랍 아이템·재화·경험치에 적용한다. 파티원마다 따로 지급하는 파티 던전 보상과 보스의 기본 참여 보상·막타 보상에는 적용하지 않는다(5.40, 5.25.5) |
+
+
+<a id="h-party-loot-window"></a>
+
+### 획득 설정 창
+
+| 항목 | 규칙 |
+|---|---|
+| 진입 | 파티창의 획득 설정 버튼 |
+| 파티장 | 아이템·크론·경험치 분배 방식을 하나씩 고른다. 확인은 저장 후 닫기, 취소·닫기는 저장하지 않고 닫는다 |
+| 파티원 | 현재 방식만 본다. 확인 버튼만 표시하고 취소 버튼은 표시하지 않는다 |
+| 안내 문구 | 파티장·파티원 모두에게 표시한다 |
+
+| 구분 | 스트링 키 | 문구 |
+|---|---|---|
+| 창 제목 | `String_UI_Party_LootSetting` | 획득 설정 |
+| 분배 항목 | `String_UI_Party_LootItem`·`String_UI_Party_LootCron`·`String_UI_Party_LootExp` | 아이템 분배·크론 분배·경험치 분배 |
+| 아이템 분배 방식 | `String_UI_Party_LootSequential`·`String_UI_Party_LootRandom`·`String_UI_Party_LootPersonal` | 순차 분배·무작위 분배·개인 분배 |
+| 크론·경험치 분배 방식 | `String_UI_Party_LootEqual`·`String_UI_Party_LootContribution` | 균등 분배·기여도 분배 |
+| 순차 설명 | `String_UI_Party_LootInfoSequential` | 순차 : 파티원 순서대로 돌아가며 획득 |
+| 무작위 설명 | `String_UI_Party_LootInfoRandom` | 무작위 : 획득할 때마다 무작위로 한 명 |
+| 개인 설명 | `String_UI_Party_LootInfoPersonal` | 개인 : 기여도가 가장 높은 한 명 |
+| 균등 설명 | `String_UI_Party_LootInfoEqual` | 균등 : 파티원 수로 똑같이 나눔 |
+| 기여도 설명 | `String_UI_Party_LootInfoContribution` | 기여도 : 기여도 비율만큼 나눔 |
+| 설정 안내 | `String_UI_Party_LootInfoSetting` | 파티장만 바꿀 수 있고, 파티원에게는 현재 방식만 보입니다. |
+| 버튼 | `UiConfirm`·`UiCancel` | 확인·취소 |
+| 설정 변경 알림 | `String_Sys_Message_PartyLootChange` | {0}{이} {1}{로} 변경되었습니다. ({0} 분배 항목, {1} 분배 방식) |
+| 파티원 획득 | `String_Sys_Message_PartyLootGetInfo` | {0}님이 {1} {2}개를 획득했습니다. ({0} 캐릭터명, {1} 보상 이름, {2} 수량) |
+
+- 스트링 키 값은 `[미정]`이다. 내 캐릭터의 보상 획득 메시지는 5.25.5의 획득 표시를 따른다.
 
 
 <a id="s-5-46-6"></a>
