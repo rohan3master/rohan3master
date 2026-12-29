@@ -79,11 +79,13 @@
 | 즉시이동 | 공식 표기: 즉시이동. 크론을 내고 퀘스트 목적지나 공유 위치로 좌표 워프하는 기능이다. | [퀘스트 즉시이동](modules/RH3-MG-540_QUEST.md#h-quest-quick-move) |
 | 보상 받기 유형 | NPC 보고형·직접 완료형 2종 | [보상 받기 유형](modules/RH3-MG-540_QUEST.md#h-quest-reward-claim) |
 | AUTO | 공식 표기: AUTO. 자동 전투를 켜고 끄는 기능이며 사냥 도우미가 아니다. 퀘스트 자동 진행 상태는 QUEST로 적는다. | [자동 전투(AUTO)](modules/RH3-MG-700_COMBAT_UI.md#h-auto-combat) |
-| PvP 중 | 다른 플레이어와 피해를 주고받은 뒤 마지막 피해부터 10초까지의 상태. PvP 콘텐츠 지역 안에서는 계속 PvP 중이다. | [자동 물약](modules/RH3-MG-700_COMBAT_UI.md#h-auto-potion) |
+| PvP 중 | 다른 플레이어와 유효 공격을 주고받은 뒤 마지막 유효 공격부터 10초까지의 상태. PvP 콘텐츠 지역 안에서는 계속 PvP 중이다. | [자동 물약](modules/RH3-MG-700_COMBAT_UI.md#h-auto-potion) |
 | 적대 대상 | 적대 길드원·분쟁지역 상대 진영·나를 선공한 플레이어를 묶은 표시 관계. PK 판정을 바꾸지 않는다. | [적대 대상과 머리 위 색](modules/RH3-MG-700_COMBAT_UI.md#h-hostile-target) |
 | 몬스터 등급 | 일반·정예·네임드·보스 4단계. 아이템 등급과 구별한다. | [5.25.4](modules/RH3-MG-500_PVE.md#s-5-25-4) |
 | 기여도 | 처치에 기여한 정도. 대미지 점수 + 선공 보너스 + 막타 보너스이며 내부는 만분율 정수(0~10,000), 화면은 100으로 나눈 값이다. | [기여도 산정](modules/RH3-MG-500_PVE.md#h-contribution), [PvP 처치 기여](modules/RH3-MG-410_WAR.md#h-pvp-kill-contribution) |
-| 선공 | PK 판정의 선공은 비적대 상대를 먼저 공격하는 행동이다(5.32). 몬스터 처치 기여도의 선공은 비전투 상태 몬스터에 첫 유효 대미지를 준 캐릭터이며 선공 보너스를 받는다. 둘은 서로 관계없다. | [5.32.2](modules/RH3-MG-430_PK.md#s-5-32-2), [기여도 산정](modules/RH3-MG-500_PVE.md#h-contribution) |
+| 유효 공격 | 유효 대미지를 주거나, 보호막을 줄이거나, 상태 이상을 거는 행동. PK·적대·PvP 중 판정에 쓰고 기여도 계산에는 쓰지 않는다. | [PK 용어](modules/RH3-MG-430_PK.md#h-5867) |
+| 복수 대상 | 나를 PK한 캐릭터. 30분 안의 1회 처치에 PK 패널티가 없다. | [5.32.3](modules/RH3-MG-430_PK.md#s-5-32-3) |
+| 선공 | PK 판정의 선공은 비적대 상대에게 먼저 유효 공격을 하는 행동이다(5.32). 몬스터 처치 기여도의 선공은 비전투 상태 몬스터에 첫 유효 대미지를 준 캐릭터이며 선공 보너스를 받는다. 둘은 서로 관계없다. | [5.32.2](modules/RH3-MG-430_PK.md#s-5-32-2), [기여도 산정](modules/RH3-MG-500_PVE.md#h-contribution) |
 | 막타 | 대상의 HP를 0으로 만든 타격을 가한 캐릭터. 막타 인정 비율을 넘어야 막타 보너스·막타 보상을 받는다. | [기여도 산정](modules/RH3-MG-500_PVE.md#h-contribution) |
 | 처치자 | PvP 처치에서 기여도 1위 캐릭터. 막타자와 구별한다. | [PvP 처치 기여](modules/RH3-MG-410_WAR.md#h-pvp-kill-contribution) |
 | 누적 랭킹·월간 랭킹 | 누적 랭킹은 현재값 비교·보상 없음, 월간 랭킹은 매월 기간 누적합·1~5위 보상이다. | [랭킹 시스템](modules/RH3-MG-410_WAR.md#h-ranking-system) |
